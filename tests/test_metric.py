@@ -10,7 +10,8 @@ import pytest
 from gems.metric import distance_weighted_tversky
 
 
-def line(shape=(20, 30), col=10, rows=slice(5, 15)):
+def line(shape=(20, 30), col=10, rows=None):
+    rows = slice(5, 15) if rows is None else rows
     arr = np.zeros(shape)
     arr[rows, col] = 1.0
     return arr
