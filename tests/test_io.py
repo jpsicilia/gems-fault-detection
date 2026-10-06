@@ -49,3 +49,21 @@ def test_validation_flags_wrong_crs(tmp_path):
     with rasterio.open(bad, "w", **profile) as dst:
         dst.write(np.zeros((10, 12), dtype=np.float32), 1)
     assert any("CRS" in p for p in validate_submission(bad, ref))
+
+
+def test_missing_predictions_inside_reference_are_filled(tmp_path):
+    ref = make_reference(tmp_path / "sample.tif")
+    pred = np.full((10, 12), 0.7)
+    pred[5, 5] = np.nan  # e.g. a pixel with no feature data
+    out = write_submission(pred, ref, tmp_path / "sub.tif")
+    arr, _, _ = read_raster(out)
+    assert arr[0, 5, 5] == np.float32(0.7)
+
+
+def test_zero_fill(tmp_path):
+    ref = make_reference(tmp_path / "sample.tif")
+    pred = np.full((10, 12), 0.7)
+    pred[5, 5] = np.nan
+    out = write_submission(pred, ref, tmp_path / "sub.tif", fill="zero")
+    arr, _, _ = read_raster(out)
+    assert arr[0, 5, 5] == 0.0

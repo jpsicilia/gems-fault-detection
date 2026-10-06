@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
+from scipy.ndimage import distance_transform_edt
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +35,17 @@ def read_raster(path: Path) -> tuple[np.ndarray, dict, list[str | None]]:
     return arr, profile, names
 
 
-def write_submission(pred: np.ndarray, reference: Path, out_path: Path) -> Path:
+def write_submission(
+    pred: np.ndarray, reference: Path, out_path: Path, fill: str = "nearest"
+) -> Path:
     """Write a 2-D prediction as a submission GeoTIFF on the reference grid.
 
-    Pixels that are NaN in the reference (e.g. the sample submission) are set to NaN.
+    The reference (the example submission) defines which pixels are valid:
+    - pixels that are NaN in the reference are set to NaN;
+    - pixels that are valid in the reference but NaN in the prediction (no feature
+      data there, e.g. along the study-area edge) are filled, because the platform
+      expects a value. fill="nearest" copies the nearest predicted value;
+      fill="zero" writes 0.
     """
     with rasterio.open(reference) as ref:
         profile = ref.profile.copy()
@@ -48,7 +56,18 @@ def write_submission(pred: np.ndarray, reference: Path, out_path: Path) -> Path:
         raise ValueError(f"Prediction shape {pred.shape} != reference {ref_band.shape}")
 
     out = np.clip(pred.astype(np.float32), 0.0, 1.0)
-    out[np.isnan(ref_band)] = np.nan
+    ref_valid = ~np.isnan(ref_band)
+    missing = ref_valid & np.isnan(out)
+    if missing.any():
+        if fill == "nearest" and not np.isnan(out).all():
+            _, (rows, cols) = distance_transform_edt(np.isnan(out), return_indices=True)
+            out[missing] = out[rows[missing], cols[missing]]
+        elif fill in ("nearest", "zero"):
+            out[missing] = 0.0
+        else:
+            raise ValueError(f"Unknown fill method: {fill}")
+        logger.info("Filled %d pixels with no prediction (fill=%s)", int(missing.sum()), fill)
+    out[~ref_valid] = np.nan
     profile.update(count=1, dtype="float32", nodata=np.nan, compress="deflate")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
