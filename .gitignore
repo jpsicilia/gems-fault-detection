@@ -1,0 +1,25 @@
+# Competition data: provided under the GEMS rules, never committed
+data/*
+!data/raw/
+!data/submissions/
+data/raw/*
+data/submissions/*
+!data/raw/.gitkeep
+!data/submissions/.gitkeep
+*.tif
+*.tiff
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Notebooks and editors
+.ipynb_checkpoints/
+.vscode/
+.idea/

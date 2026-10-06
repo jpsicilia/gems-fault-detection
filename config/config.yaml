@@ -1,0 +1,24 @@
+# All project-specific parameters live here. No hardcoded paths in the code.
+
+data:
+  features: data/raw/training_features.tif
+  labels: data/raw/training_labels.tif        # check the real file name after download
+  sample_submission: data/raw/sample_submission.tif   # check the real file name
+  submissions_dir: data/submissions
+
+raster:
+  crs: EPSG:32611
+  pixel_size_m: 100
+
+metric:
+  # Distance-weighted Tversky index, as published on the challenge page
+  radius_m: 300
+  alpha: 0.2   # false-positive weight
+  beta: 0.8    # false-negative weight
+
+cv:
+  # Provisional block size. Justify later (e.g. with the spatial autocorrelation
+  # range of the residuals) and record the decision in docs/registro.md.
+  block_size_px: 50   # 5 km at 100 m
+  n_splits: 5
+  seed: 42
