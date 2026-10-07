@@ -7,7 +7,7 @@ so k(100 m) = 2/3 and k(300 m) = 0.
 import numpy as np
 import pytest
 
-from gems.metric import distance_weighted_tversky
+from gems.metric import distance_weighted_tversky, kernel_weighted_max
 
 
 def line(shape=(20, 30), col=10, rows=None):
@@ -79,6 +79,43 @@ def test_predictions_next_to_known_faults_are_full_false_positives():
     assert res.score == pytest.approx(1 / 1.2)
 
 
-@pytest.mark.skip(reason="TODO: copy the example rasters from the challenge page; expected 0.60")
+def official_example():
+    """Worked example from the challenge's problem-description page (8 x 5 grid)."""
+    truth = np.zeros((8, 5))
+    truth[2:6, 2] = 1
+    truth[5, 3] = 1
+    pred = np.zeros((8, 5))
+    pred[0, 4] = 0.5
+    pred[1, 3], pred[1, 4] = 0.6, 0.4
+    pred[2, 2], pred[2, 3] = 0.8, 0.7
+    pred[3, 1], pred[3, 2] = 0.9, 0.9
+    pred[4, 1] = 0.9
+    return pred, truth
+
+
+def test_official_example_proximity_weights():
+    # "Proximity Weights k(d)" table on the challenge page, rounded to 2 decimals
+    _, truth = official_example()
+    expected = np.array(
+        [
+            [0.06, 0.25, 0.33, 0.25, 0.06],
+            [0.25, 0.53, 0.67, 0.53, 0.25],
+            [0.33, 0.67, 1.00, 0.67, 0.33],
+            [0.33, 0.67, 1.00, 0.67, 0.33],
+            [0.33, 0.67, 1.00, 0.67, 0.53],
+            [0.33, 0.67, 1.00, 1.00, 0.67],
+            [0.25, 0.53, 0.67, 0.67, 0.53],
+            [0.06, 0.25, 0.33, 0.33, 0.25],
+        ]
+    )
+    np.testing.assert_allclose(kernel_weighted_max(truth, 300, 100), expected, atol=0.005)
+
+
 def test_official_worked_example():
-    pass
+    # Page values: TP_w = 3.00, FP_w = 1.89, FN_w = 2.00, DTI = 0.60 (rounded)
+    pred, truth = official_example()
+    res = distance_weighted_tversky(pred, truth)
+    assert res.tp == pytest.approx(3.00, abs=0.01)
+    assert res.fp == pytest.approx(1.89, abs=0.01)
+    assert res.fn == pytest.approx(2.00, abs=0.01)
+    assert res.score == pytest.approx(0.60, abs=0.005)

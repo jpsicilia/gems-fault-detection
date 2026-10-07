@@ -14,9 +14,9 @@ to a known fault and far from any new fault count as full false positives. Pass 
 known faults as ``exclude`` to reproduce this. In local cross-validation, use the
 training-fold faults as ``exclude`` and the held-out faults as ``truth``.
 
-This is our own reimplementation, not the official scoring code. Until it
-reproduces the worked example on the challenge page (DTI = 0.60), treat its
-output as an approximation of the leaderboard score.
+This is our own reimplementation, not the official scoring code. It reproduces the
+worked example on the challenge page (proximity weights and TP_w = 3.00,
+FP_w = 1.89, FN_w = 2.00, DTI = 0.60); see tests/test_metric.py.
 """
 
 from __future__ import annotations
