@@ -44,3 +44,5 @@ select = ["E", "F", "I", "B", "UP", "NPY"]
 
 [tool.ruff.lint.per-file-ignores]
 "notebooks/*" = ["E501"]
+# Third-party reference solution copied verbatim: keep its original style
+"notebooks/kaggle_01_reference_solution.ipynb" = ["E501", "UP", "B007"]
