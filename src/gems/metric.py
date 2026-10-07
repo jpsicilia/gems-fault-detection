@@ -8,6 +8,12 @@ Implemented from the formulas on the challenge's problem-description page:
     FN_w  = sum_{g in G} [1 - max_{x: d(x,g) <= R} p(x) k(d(x, g))]
     DTI   = TP_w / (TP_w + alpha FP_w + beta FN_w + eps),  alpha = 0.2, beta = 0.8
 
+Known faults are excluded from the official scoring, pixel-exact (organizers on the
+challenge forum): predictions on known-fault pixels are ignored, but predictions next
+to a known fault and far from any new fault count as full false positives. Pass the
+known faults as ``exclude`` to reproduce this. In local cross-validation, use the
+training-fold faults as ``exclude`` and the held-out faults as ``truth``.
+
 This is our own reimplementation, not the official scoring code. Until it
 reproduces the worked example on the challenge page (DTI = 0.60), treat its
 output as an approximation of the leaderboard score.
@@ -67,6 +73,7 @@ def distance_weighted_tversky(
     pred: np.ndarray,
     truth: np.ndarray,
     *,
+    exclude: np.ndarray | None = None,
     alpha: float = 0.2,
     beta: float = 0.8,
     radius_m: float = 300.0,
@@ -78,6 +85,10 @@ def distance_weighted_tversky(
     Args:
         pred: Fault probabilities in [0, 1]. NaN (outside the study area) counts as 0.
         truth: Ground truth, 1 = fault pixel. NaN counts as 0.
+        exclude: Optional mask of pixels removed from the evaluation (1 = excluded),
+            e.g. the known faults. Excluded pixels count neither as predictions nor
+            as ground truth. Whether the official scorer also ignores them when
+            matching nearby ground truth is not documented; this assumes it does.
         alpha: Weight of the false-positive term.
         beta: Weight of the false-negative term.
         radius_m: Support of the triangular kernel, in metres.
@@ -93,6 +104,12 @@ def distance_weighted_tversky(
     if p.min() < 0 or p.max() > 1:
         raise ValueError("Predictions must be in [0, 1]")
     g = np.nan_to_num(truth.astype(np.float64), nan=0.0) > 0.5
+    if exclude is not None:
+        if exclude.shape != pred.shape:
+            raise ValueError(f"Shape mismatch: exclude {exclude.shape} vs pred {pred.shape}")
+        ex = np.nan_to_num(exclude.astype(np.float64), nan=0.0) > 0.5
+        p[ex] = 0.0
+        g &= ~ex
 
     # Best kernel-weighted prediction near each ground-truth pixel
     best_pred_near = kernel_weighted_max(p, radius_m, pixel_size_m)

@@ -62,6 +62,23 @@ def test_rejects_out_of_range_predictions():
         distance_weighted_tversky(truth * 2, truth)
 
 
+def test_predictions_on_excluded_known_faults_are_ignored():
+    truth = line(col=10)
+    known = line(col=20)
+    pred = truth + known  # also predicts the known fault exactly
+    assert distance_weighted_tversky(pred, truth, exclude=known).score == pytest.approx(1.0)
+
+
+def test_predictions_next_to_known_faults_are_full_false_positives():
+    # A line one pixel beside a known fault, far from any new fault: FP = n, FN = 0
+    truth = line(col=10)
+    known = line(col=20)
+    pred = truth + line(col=21)
+    res = distance_weighted_tversky(pred, truth, exclude=known)
+    assert res.fp == pytest.approx(truth.sum())
+    assert res.score == pytest.approx(1 / 1.2)
+
+
 @pytest.mark.skip(reason="TODO: copy the example rasters from the challenge page; expected 0.60")
 def test_official_worked_example():
     pass
