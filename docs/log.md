@@ -79,8 +79,34 @@ Format: date — decision. Options considered. Why.
 - Leaderboard: one Tversky index pooled over all pixels of the subset; same for private; final
   re-evaluation over the whole GeoDAWN area. Public/private split not disclosed.
 - No details on how the new test faults were identified.
-- A question on the units of `deq_n100a15` / `ieq_n100a15` was posted on 2026-10-07 (pending
-  moderator review).
+- Seismic bands (staff answer, 2026-10-07): `deq_n100a15` and `ieq_n100a15` are the INGENIOUS
+  earthquake rate density layers, clipped to GeoDAWN and regridded to 100 m. Details below.
+
+### 2026-10-07 — What the seismic bands are (INGENIOUS `eq_rate_density_details.docx`)
+
+Source: INGENIOUS Great Basin Regional Dataset Compilation (doi:10.15121/1881483, CC BY 4.0),
+"Earthquake Density Models.zip".
+
+- Earthquakes from the ANSS ComCat catalog, 2003-2020, depth <= 30 km, magnitude >= 2.0.
+- Events are split into **independent** (main shocks) and **dependent** (clustered events such
+  as aftershocks) with the Zaliapin et al. cluster analysis, threshold alpha = 0.05, 0.1 or 0.15.
+- Rate density at each midpoint of the strain-rate grid: the N nearest events (N = 50, 100 or
+  200) are weighted by w = 1 - r^2 / rmax^2, summed, and divided by the time span and by the
+  area pi * [(1 - sum(w) / N) * rmax]^2.
+- **Name decoding:** `deq` = dependent events, `ieq` = independent events, `n100` = N = 100
+  nearest events (not a 100 km radius), `a15` = alpha = 0.15. The band descriptions in the
+  GeoTIFF ("Distance to earthquake", "n=100km radius") are wrong.
+- **The extreme tail of `deq` is physical, not a fill value or an error:** when the N events are
+  tightly clustered around a grid point (aftershock sequences, swarms), rmax is small, the area
+  term is tiny and the density explodes. Dependent events are clustered by definition, hence
+  the tail; independent events are not, hence the much smaller maximum of `ieq`.
+- **Blocky look explained:** values are computed on the (coarse) strain-rate grid and then
+  regridded, like the geodetic bands they correlate with.
+- **Limits:** only 2003-2020 seismicity, so quiet faults get low values; some areas are excluded
+  from the catalog (e.g. Long Valley, deep Sierra Nevada events), which may lower the values
+  near them. Units of the rate density are not stated in the document.
+- **Consequences:** regional context only, as before. No change for tree models. For neural
+  networks use log1p, which suits a density spanning several orders of magnitude.
 
 ## Open issues
 
