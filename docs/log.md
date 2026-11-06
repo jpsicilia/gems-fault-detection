@@ -32,6 +32,11 @@ Format: date — decision. Options considered. Why.
 - 2026-10-07 — CV block size is open again: compare 5, 10 and 20 km blocks (regional bands
   correlate over more than 20 km, so 5 km blocks may leak location).
 
+- **2026-11-06 · Spatial CV design ("practice exam").** Hide whole fault packages (pieces with pixel centres ≤ 300 m apart are merged, because the metric gives credit up to 300 m). Packages go to square blocks by centroid; blocks are dealt into 5 folds balanced by fault pixels. Hidden packages are set to 0 and stay in training. Each fold model predicts the whole map and is scored with truth = hidden, exclude = visible (pixel-exact); TP/FP/FN are summed into one DTI.
+- **2026-11-06 · Block size: 5 km**, chosen without looking at model error. Rule fixed beforehand: the size whose median CV distance (hidden package → nearest visible fault) is closest, on a log scale, to √(floor × ceiling). The initial 20 km (from feature autocorrelation > 20 km) was rejected: its CV distances are above the ceiling.
+- **2026-11-06 · Control practices:** 1 km (easy bound, ≈ random packages) and 10 km (hard bound, ≈ ceiling). Models must rank the same under 1, 5 and 10 km.
+- **2026-11-06 · Truth restricted to the valid feature area:** 94 fault pixels outside it are dropped (they cannot be predicted).
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -70,6 +75,9 @@ Format: date — decision. Options considered. Why.
   test may contain other kinds (not disclosed).
 - Next for modelling: multi-scale neighbourhood features (~0.3, 1, 3 km), gradient direction,
   CV block size comparison, and a with/without regional bands experiment.
+
+- **Fault packages (notebook 04):** 3,199 8-connected pieces → 1,915 packages (1.67 pieces per package). Median 17 px, max 883. Largest package 1.4 % of fault pixels; top 10 7.5 %. No giant chains.
+- **Distances (notebook 05):** floor (package → nearest package) median 0.50 km, p90 1.48 km; ceiling (any valid non-fault pixel → nearest fault) median 2.35 km, p90 6.89 km. CV medians: 1 km 0.60 · 2 km 0.67 · 5 km 1.20 · 10 km 2.20 · 20 km 4.30 km; 5 km p90 3.80 km, also between floor and ceiling. Folds hold 20 % of fault pixels each (186–187 blocks).
 
 ## Forum clarifications
 
@@ -113,10 +121,13 @@ Source: INGENIOUS Great Basin Regional Dataset Compilation (doi:10.15121/1881483
 - Notebook figures were committed once (commit `ae59fac`). Clean the history before making
   the repository public.
 
+- With 5 km blocks, 28 % of fault pixels lie in a block assigned to another fold (a neighbourhood whose other faults may be visible). No visible fault is within 300 m (package rule) and the effect is included in the CV distances, but keep it in mind.
+- The ceiling assumes new faults are equally likely anywhere. If experts favoured poorly mapped areas, the real exam could be harder (covered by the 10 km control). Final check: CV vs public leaderboard ranking after ≥ 3 submissions.
+
 ## Use of generative AI
 
 The challenge rules require disclosing it. Claude (Anthropic) was used for: reading and
 summarising the rules, planning, the initial project structure and code (`metric.py`,
-`io.py`, `cv.py`, `features.py` and their tests), reviewing the reference solution, the
+`io.py`, `cv.py`, `features.py`, `packages.py`, `folds.py`, `practice.py`, `baselines.py` and their tests), the design of the spatial validation, the validation notebooks (04-06), reviewing the reference solution, the
 exploration notebooks (01-03) and their interpretation, the metric validation against the
 official example, and this log. All code is reviewed by the author.
