@@ -37,6 +37,8 @@ Format: date — decision. Options considered. Why.
 - **2026-11-06 · Control practices:** 1 km (easy bound, ≈ random packages) and 10 km (hard bound, ≈ ceiling). Models must rank the same under 1, 5 and 10 km.
 - **2026-11-06 · Truth restricted to the valid feature area:** 94 fault pixels outside it are dropped (they cannot be predicted).
 
+- **2026-11-06 · Which practice to believe (rule fixed before submitting).** Submit R02 `distance_prior` and R03 `slope_gradient`, both trained on all known faults and submitted raw (as scored in notebook 06). If R02/R03 > 1.10 on the public leaderboard → believe the 1 km practice (new faults sit close to known ones). If R03/R02 > 1.10 → confirm the 5 km practice. Otherwise inconclusive: keep 5 km and repeat the test with the boosting model. R04 `ones` (1 everywhere in the valid area) is submitted as a scale reference: with FN = 0, its score gives the density of new-fault pixels in the public subset, G/N = 0.2·DTI / (1 − DTI).
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
