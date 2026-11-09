@@ -1,0 +1,102 @@
+"""LightGBM pixel model for the practice exam (step 4).
+
+``lgbm_model(...)`` returns a ``model(target, k)`` for ``run_practice``:
+
+1. Training rows: every visible fault pixel (target = 1) plus a random sample
+   of the other valid pixels (target = 0). Hidden packages are among the 0s,
+   exactly like the unknown faults of the real exam (PU setting).
+2. Fit a LightGBM classifier with fixed parameters (no tuning in v1).
+3. Predict every valid pixel in chunks, NaN outside the valid area.
+
+Each fold's prediction is cached as float16 in ``cache_dir`` under ``tag``.
+A crashed run resumes where it stopped, and the cached maps are reused to
+choose the output transformation without retraining. Change ``tag`` whenever
+the features or parameters change, or the old cache will be reused.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+
+__all__ = ["DEFAULT_PARAMS", "lgbm_model", "cached_preds"]
+
+DEFAULT_PARAMS = {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 200,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.5,
+    "reg_lambda": 1.0,
+    "n_jobs": -1,
+    "verbose": -1,
+}
+
+
+def cached_preds(cache_dir: str | Path, tag: str, n_splits: int) -> list[np.ndarray]:
+    """Load the cached whole-map predictions of every fold as float32."""
+    return [
+        np.load(Path(cache_dir) / f"{tag}_fold{k}.npy").astype(np.float32) for k in range(n_splits)
+    ]
+
+
+def lgbm_model(
+    features: np.ndarray,
+    valid: np.ndarray,
+    *,
+    cache_dir: str | Path,
+    tag: str,
+    params: dict | None = None,
+    neg_per_pos: int = 10,
+    chunk: int = 500_000,
+    seed: int = 42,
+    importances: dict | None = None,
+):
+    """Build a ``model(target, k)`` backed by LightGBM.
+
+    ``features`` is the feature-major stack ``(n_features, n_valid)`` whose
+    columns follow the valid pixels in row-major order (``valid.ravel()``).
+    """
+    import lightgbm as lgb
+
+    params = {**DEFAULT_PARAMS, **(params or {})}
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    idx_valid = np.flatnonzero(valid.ravel())
+    n_valid = idx_valid.size
+    if features.shape[1] != n_valid:
+        raise ValueError(f"features have {features.shape[1]} columns, {n_valid} valid")
+
+    def model(target: np.ndarray, k: int) -> np.ndarray:
+        path = cache_dir / f"{tag}_fold{k}.npy"
+        if path.exists():
+            return np.load(path).astype(np.float32)
+
+        y = target.ravel()[idx_valid]
+        pos = np.flatnonzero(y == 1)
+        neg = np.flatnonzero(y == 0)
+        rng = np.random.default_rng(seed + k)
+        n_neg = min(neg.size, neg_per_pos * pos.size)
+        rows = np.sort(np.concatenate([pos, rng.choice(neg, size=n_neg, replace=False)]))
+
+        X = np.ascontiguousarray(features[:, rows].T)
+        clf = lgb.LGBMClassifier(**params, random_state=seed + k)
+        clf.fit(X, y[rows])
+        del X
+
+        flat = np.full(valid.size, np.nan, dtype=np.float32)
+        for a in range(0, n_valid, chunk):
+            b = min(a + chunk, n_valid)
+            Xc = np.ascontiguousarray(features[:, a:b].T)
+            flat[idx_valid[a:b]] = clf.predict_proba(Xc)[:, 1]
+        pred = flat.reshape(valid.shape)
+
+        np.save(path, pred.astype(np.float16))
+        if importances is not None:
+            importances[(tag, k)] = clf.booster_.feature_importance("gain")
+        return pred
+
+    return model
