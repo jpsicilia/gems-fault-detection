@@ -39,6 +39,9 @@ Format: date — decision. Options considered. Why.
 
 - **2026-11-06 · Which practice to believe (rule fixed before submitting).** Submit R02 `distance_prior` and R03 `slope_gradient`, both trained on all known faults and submitted raw (as scored in notebook 06). If R02/R03 > 1.10 on the public leaderboard → believe the 1 km practice (new faults sit close to known ones). If R03/R02 > 1.10 → confirm the 5 km practice. Otherwise inconclusive: keep 5 km and repeat the test with the boosting model. R04 `ones` (1 everywhere in the valid area) is submitted as a scale reference: with FN = 0, its score gives the density of new-fault pixels in the public subset, G/N = 0.2·DTI / (1 − DTI).
 
+- **2026-11-09 · Practice confirmed: 5 km.** Pre-registered test: R03/R02 = 0.0146/0.0050 = 2.9 > 1.10. The 10 km control gets more weight (tie-break), and proximity-to-known-fault features are out of v1 (if tried later: computed per fold from visible packages only, and kept only if they win on 5 and 10 km). No leaderboard probing: the final choice is made with the local CV.
+- **2026-11-09 · LightGBM v1 output: suppress < 1000 m from known faults + top 1 % binary.** Chosen on the CV (notebook 08). The suppression rule as written was ambiguous ("unless 300 m wins on all 8" did not say against what); the code compared 300 m with 0 m and picked 300 m. Corrected after the run to the stated intent (prefer 1000 m because the CV is optimistic about 300 m): 1000 m beats 300 m on 7/8 outputs (5 km) and 8/8 (10 km). Losses within 300 m are the same for both; the 300–1000 m band is measured honestly by the CV.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -80,6 +83,9 @@ Format: date — decision. Options considered. Why.
 
 - **Fault packages (notebook 04):** 3,199 8-connected pieces → 1,915 packages (1.67 pieces per package). Median 17 px, max 883. Largest package 1.4 % of fault pixels; top 10 7.5 %. No giant chains.
 - **Distances (notebook 05):** floor (package → nearest package) median 0.50 km, p90 1.48 km; ceiling (any valid non-fault pixel → nearest fault) median 2.35 km, p90 6.89 km. CV medians: 1 km 0.60 · 2 km 0.67 · 5 km 1.20 · 10 km 2.20 · 20 km 4.30 km; 5 km p90 3.80 km, also between floor and ceiling. Folds hold 20 % of fault pixels each (186–187 blocks).
+
+- **Practice-ranking test (notebook 07, 2026-11-09).** Public: R02 `distance_prior` 0.0050, R03 `slope_gradient` 0.0146. Slope/distance ratio: CV 1 km 0.85 · 5 km 1.21 · 10 km 1.83 · leaderboard 2.9. The real exam punishes proximity to known faults more than even the 10 km control (consistent with new faults favouring poorly mapped areas; one comparison only, public subset).
+- **LightGBM v1 (notebook 08, 2026-11-09).** 19 bands × 6 features (raw, mean1k, mean3k, std1k, anom3k, grad), no labels involved. Raw DTI: 5 km 0.0166 · 10 km 0.0133 · 1 km 0.0205. With suppression at 1000 m + top 1 %: 5 km 0.0948 · 10 km 0.0728 · 1 km 0.1123. Without suppression the model paints halos: within 1 km of visible faults it puts 55 % of its mass vs 16 % of the truth (5 km, 3.4×; 10 km 6.0×). "All or nothing" holds only with suppression. Fair comparison with baselines under the same post-processing: notebook 09.
 
 ## Forum clarifications
 
@@ -130,6 +136,6 @@ Source: INGENIOUS Great Basin Regional Dataset Compilation (doi:10.15121/1881483
 
 The challenge rules require disclosing it. Claude (Anthropic) was used for: reading and
 summarising the rules, planning, the initial project structure and code (`metric.py`,
-`io.py`, `cv.py`, `features.py`, `packages.py`, `folds.py`, `practice.py`, `baselines.py` and their tests), the design of the spatial validation, the validation notebooks (04-06), reviewing the reference solution, the
+`io.py`, `cv.py`, `features.py`, `packages.py`, `folds.py`, `practice.py`, `baselines.py`, `featurize.py`, `lgbm.py`, `transforms.py` and their tests), the design of the spatial validation, the validation and modelling notebooks (04-09), reviewing the reference solution, the
 exploration notebooks (01-03) and their interpretation, the metric validation against the
 official example, and this log. All code is reviewed by the author.
