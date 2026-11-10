@@ -45,6 +45,8 @@ Format: date — decision. Options considered. Why.
 - **2026-11-10 · Spaced selection adopted: d 1000 m + r 300 m + top 1 %** (notebook 10, chosen on the CV). Binary submissions are written with `fill='zero'` (with `fill='nearest'`, `write_submission` leaked 92 lit pixels: 2 within 1000 m of known faults, pairs 100 m apart), and the budget is spent only on scored pixels (features exist and the reference is not NaN).
 - **2026-11-10 · R05 selected on the leaderboard** instead of R01 (provisional; the final choice is made with the local CV before Dec 1).
 
+- **2026-11-10 · Post-processing frozen: suppress < 1000 m from known faults + spacing 300 m + top 1 %.** d, r and x are stable on the CV (notebooks 09, 10, 12). From now on only the model is compared, always with this recipe, as lift over spaced random. Reference: best spaced random of notebook 10 (r 500 m, top 5 %: 0.0835 / 0.0879). LightGBM v1: 0.1500 / 0.1314 = 1.80× / 1.49×. Every new model also reports the mass within 1 km of visible faults against `hidden_share`.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -92,6 +94,8 @@ Format: date — decision. Options considered. Why.
 
 - **Spaced selection (notebook 10, 2026-11-10).** Chain on 5 km: raw slope 0.0130 → random + suppression + budget 0.0657 → random spaced 0.0835 → LightGBM spaced 0.1500 (10 km 0.1314). LightGBM lift over spaced random: 1.80× (5 km), 1.49× (10 km), up from 1.44× / 1.01× without spacing. r = 300 m is best for top 1 % on all three practices. Idealised optimum (darts on a straight fault) is 600 m; the data prefer 300 m (LightGBM) to 500 m (random) because packages are short and lit pixels are not exactly on the faults.
 - **R05 public 0.2095 (2026-11-10).** CV 0.150 / 0.131. Expectations: above R03 (14×) and R01 (6.7×) as expected; above the expected range 0.08–0.14 (LB/CV = 1.40 vs 1.12 for slope_gradient). The CV ranks the three comparable submissions like the leaderboard (R02 < R03 < R05) but is pessimistic in absolute terms. Causes cannot be separated: new faults farther from known ones, a different truth density in the public subset, training on 100 % of the faults, public-subset noise.
+
+- **Suppression with spacing (notebook 12, 2026-11-10).** d stays at 1000 m: 1500 m beats 1000 m on 0/9 outputs (5 km) and 7/9 (10 km). Best d for r 300 + top 1 %: 1000 m on 5 and 1 km, 1500 m on 10 km (+5 %; −6 % on 5 km), within one grid step. The 1.92× / 1.58× lift printed there is against random restricted to x ≤ 2 %; the fair lift is notebook 10's 1.80× / 1.49×.
 
 ## Forum clarifications
 
