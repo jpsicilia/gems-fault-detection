@@ -42,6 +42,9 @@ Format: date — decision. Options considered. Why.
 - **2026-11-09 · Practice confirmed: 5 km.** Pre-registered test: R03/R02 = 0.0146/0.0050 = 2.9 > 1.10. The 10 km control gets more weight (tie-break), and proximity-to-known-fault features are out of v1 (if tried later: computed per fold from visible packages only, and kept only if they win on 5 and 10 km). No leaderboard probing: the final choice is made with the local CV.
 - **2026-11-09 · LightGBM v1 output: suppress < 1000 m from known faults + top 1 % binary.** Chosen on the CV (notebook 08). The suppression rule as written was ambiguous ("unless 300 m wins on all 8" did not say against what); the code compared 300 m with 0 m and picked 300 m. Corrected after the run to the stated intent (prefer 1000 m because the CV is optimistic about 300 m): 1000 m beats 300 m on 7/8 outputs (5 km) and 8/8 (10 km). Losses within 300 m are the same for both; the 300–1000 m band is measured honestly by the CV.
 
+- **2026-11-10 · Spaced selection adopted: d 1000 m + r 300 m + top 1 %** (notebook 10, chosen on the CV). Binary submissions are written with `fill='zero'` (with `fill='nearest'`, `write_submission` leaked 92 lit pixels: 2 within 1000 m of known faults, pairs 100 m apart), and the budget is spent only on scored pixels (features exist and the reference is not NaN).
+- **2026-11-10 · R05 selected on the leaderboard** instead of R01 (provisional; the final choice is made with the local CV before Dec 1).
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -86,6 +89,9 @@ Format: date — decision. Options considered. Why.
 
 - **Practice-ranking test (notebook 07, 2026-11-09).** Public: R02 `distance_prior` 0.0050, R03 `slope_gradient` 0.0146. Slope/distance ratio: CV 1 km 0.85 · 5 km 1.21 · 10 km 1.83 · leaderboard 2.9. The real exam punishes proximity to known faults more than even the 10 km control (consistent with new faults favouring poorly mapped areas; one comparison only, public subset).
 - **LightGBM v1 (notebook 08, 2026-11-09).** 19 bands × 6 features (raw, mean1k, mean3k, std1k, anom3k, grad), no labels involved. Raw DTI: 5 km 0.0166 · 10 km 0.0133 · 1 km 0.0205. With suppression at 1000 m + top 1 %: 5 km 0.0948 · 10 km 0.0728 · 1 km 0.1123. Without suppression the model paints halos: within 1 km of visible faults it puts 55 % of its mass vs 16 % of the truth (5 km, 3.4×; 10 km 6.0×). "All or nothing" holds only with suppression. Fair comparison with baselines under the same post-processing: notebook 09.
+
+- **Spaced selection (notebook 10, 2026-11-10).** Chain on 5 km: raw slope 0.0130 → random + suppression + budget 0.0657 → random spaced 0.0835 → LightGBM spaced 0.1500 (10 km 0.1314). LightGBM lift over spaced random: 1.80× (5 km), 1.49× (10 km), up from 1.44× / 1.01× without spacing. r = 300 m is best for top 1 % on all three practices. Idealised optimum (darts on a straight fault) is 600 m; the data prefer 300 m (LightGBM) to 500 m (random) because packages are short and lit pixels are not exactly on the faults.
+- **R05 public 0.2095 (2026-11-10).** CV 0.150 / 0.131. Expectations: above R03 (14×) and R01 (6.7×) as expected; above the expected range 0.08–0.14 (LB/CV = 1.40 vs 1.12 for slope_gradient). The CV ranks the three comparable submissions like the leaderboard (R02 < R03 < R05) but is pessimistic in absolute terms. Causes cannot be separated: new faults farther from known ones, a different truth density in the public subset, training on 100 % of the faults, public-subset noise.
 
 ## Forum clarifications
 
@@ -132,10 +138,12 @@ Source: INGENIOUS Great Basin Regional Dataset Compilation (doi:10.15121/1881483
 - With 5 km blocks, 28 % of fault pixels lie in a block assigned to another fold (a neighbourhood whose other faults may be visible). No visible fault is within 300 m (package rule) and the effect is included in the CV distances, but keep it in mind.
 - The ceiling assumes new faults are equally likely anywhere. If experts favoured poorly mapped areas, the real exam could be harder (covered by the 10 km control). Final check: CV vs public leaderboard ranking after ≥ 3 submissions.
 
+- Final round: labels are expanded by experts from all submissions. A pattern of spaced dots proposes fewer credible traces than lines; consider before the final choice.
+
 ## Use of generative AI
 
 The challenge rules require disclosing it. Claude (Anthropic) was used for: reading and
 summarising the rules, planning, the initial project structure and code (`metric.py`,
-`io.py`, `cv.py`, `features.py`, `packages.py`, `folds.py`, `practice.py`, `baselines.py`, `featurize.py`, `lgbm.py`, `transforms.py` and their tests), the design of the spatial validation, the validation and modelling notebooks (04-09), reviewing the reference solution, the
+`io.py`, `cv.py`, `features.py`, `packages.py`, `folds.py`, `practice.py`, `baselines.py`, `featurize.py`, `lgbm.py`, `transforms.py`, `spacing.py` and their tests), the design of the spatial validation, the validation, modelling and submission notebooks (04-12), reviewing the reference solution, the
 exploration notebooks (01-03) and their interpretation, the metric validation against the
 official example, and this log. All code is reviewed by the author.
