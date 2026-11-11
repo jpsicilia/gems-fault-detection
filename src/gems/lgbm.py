@@ -54,17 +54,21 @@ def lgbm_model(
     chunk: int = 500_000,
     seed: int = 42,
     importances: dict | None = None,
+    feature_idx=None,
 ):
     """Build a ``model(target, k)`` backed by LightGBM.
 
     ``features`` is the feature-major stack ``(n_features, n_valid)`` whose
     columns follow the valid pixels in row-major order (``valid.ravel()``).
+    ``feature_idx`` (optional) selects a subset of its rows, e.g. to drop a
+    feature family; only those rows are read from disk.
     """
     import lightgbm as lgb
 
     params = {**DEFAULT_PARAMS, **(params or {})}
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
+    fidx = None if feature_idx is None else np.asarray(feature_idx, dtype=np.int64)
     idx_valid = np.flatnonzero(valid.ravel())
     n_valid = idx_valid.size
     if features.shape[1] != n_valid:
@@ -82,7 +86,10 @@ def lgbm_model(
         n_neg = min(neg.size, neg_per_pos * pos.size)
         rows = np.sort(np.concatenate([pos, rng.choice(neg, size=n_neg, replace=False)]))
 
-        X = np.ascontiguousarray(features[:, rows].T)
+        if fidx is None:
+            X = np.ascontiguousarray(features[:, rows].T)
+        else:
+            X = np.ascontiguousarray(features[np.ix_(fidx, rows)].T)
         clf = lgb.LGBMClassifier(**params, random_state=seed + k)
         clf.fit(X, y[rows])
         del X
@@ -90,7 +97,8 @@ def lgbm_model(
         flat = np.full(valid.size, np.nan, dtype=np.float32)
         for a in range(0, n_valid, chunk):
             b = min(a + chunk, n_valid)
-            Xc = np.ascontiguousarray(features[:, a:b].T)
+            block = features[:, a:b] if fidx is None else features[fidx, a:b]
+            Xc = np.ascontiguousarray(block.T)
             flat[idx_valid[a:b]] = clf.predict_proba(Xc)[:, 1]
         pred = flat.reshape(valid.shape)
 
