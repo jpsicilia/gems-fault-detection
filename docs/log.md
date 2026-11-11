@@ -75,6 +75,13 @@ Format: date — decision. Options considered. Why.
 - The nearest-fill notebook 16 printout said "likely a border artefact"; that wording was too strong for the result
   (see the finding) and was changed to report only the rule.
 
+### 2026-11-11 · v4b does not replace v4; R06 = v4
+
+- Notebook 18: v4b 0.1559 / 0.1397 / 0.1578 vs v4 0.1561 / 0.1414 / 0.1582. Rule (lose at most 1 % on 5 and 10 km)
+  fails on 10 km (-1.3 %). v4 stays; R06 = v4 with the frozen recipe, expectation ≈ 0.22.
+- Selection rule, written before the score: R06 >= 0.18 -> select R06; R06 < 0.18 -> keep R05 and investigate.
+- Next: ablation of the 3 km scale on v4 (drop it if 5 and 10 km fall less than 1 %).
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -141,6 +148,14 @@ Format: date — decision. Options considered. Why.
 - v4/v2: 5 km 1.039 (all) -> 1.032 (> 3 km from the edge) -> 1.023 (> 10 km); 10 km 1.071 -> 1.066 -> 1.061.
 - Lit pixels within 3 km of the edge: v2 0.097, v4 0.094, area 0.091 (10 km band: 0.314, 0.308, 0.310). v4 does not
   lean on the edge.
+
+### 2026-11-11 · The mask-aware version leans on the edge, v4 does not (notebook 18)
+
+- v4b lights 11.4 % of its pixels within 3 km of the edge (v4 9.4 %, area 9.1 %) and gains less in the > 10 km
+  interior (vs v2: v4b 1.009 / 1.035, v4 1.023 / 1.061). Likely cause, not tested: the NaN band of the coverage cut
+  marks "near the edge". Supports notebook 16: v4's gain does not depend on the edge.
+- Intensity features (tensor trace, |largest Hessian eigenvalue|) take 15 % of the gain but add no score: redundant
+  with std1k and grad. v4b changed two things at once, so the separate effect of each is unknown.
 
 ## Forum clarifications
 
