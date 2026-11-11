@@ -82,6 +82,11 @@ Format: date — decision. Options considered. Why.
 - Selection rule, written before the score: R06 >= 0.18 -> select R06; R06 < 0.18 -> keep R05 and investigate.
 - Next: ablation of the 3 km scale on v4 (drop it if 5 and 10 km fall less than 1 %).
 
+### 2026-11-11 · R06 selected on the leaderboard
+
+- R06 (LightGBM v4 + frozen recipe) = 0.2265 vs R05 0.2095 (+8.1 %). Expectation written before: ≈ 0.22
+  (0.218–0.224). Rule (R06 >= 0.18): R06 selected.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -156,6 +161,12 @@ Format: date — decision. Options considered. Why.
   marks "near the edge". Supports notebook 16: v4's gain does not depend on the edge.
 - Intensity features (tensor trace, |largest Hessian eigenvalue|) take 15 % of the gain but add no score: redundant
   with std1k and grad. v4b changed two things at once, so the separate effect of each is unknown.
+
+### 2026-11-11 · R06 = 0.2265: the linearity gain transfers to the leaderboard
+
+- +8.1 % over R05, above R05's noise band (0.199–0.220). Closer to the 10 km practice gain (+7.1 %) than to 5 km
+  (+3.9 %): consistent with the real exam behaving like the hard practice (third such sign; one score, weak evidence).
+- The CV ranks submissions like the leaderboard (R06 > R05 > R03 > R02) and stays pessimistic in absolute values.
 
 ## Forum clarifications
 
