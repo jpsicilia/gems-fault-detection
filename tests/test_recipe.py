@@ -74,3 +74,41 @@ def test_lgbm_feature_subset(tmp_path):
     pred = model(target, 0)
     assert len(imp[("sub", 0)]) == 2  # only the selected rows were used
     assert pred[target == 1].mean() > pred[target == 0].mean() + 0.3
+
+
+def test_lgbm_negatives_far_from_visible_faults(tmp_path, monkeypatch):
+    pytest.importorskip("lightgbm")
+    import lightgbm as lgb
+
+    from gems.lgbm import lgbm_model
+
+    seen = {}
+    real_fit = lgb.LGBMClassifier.fit
+
+    def spy_fit(self, X, y, *a, **k):
+        seen["X"], seen["y"] = X.copy(), y.copy()
+        return real_fit(self, X, y, *a, **k)
+
+    monkeypatch.setattr(lgb.LGBMClassifier, "fit", spy_fit)
+    h, w = 30, 30
+    valid = np.ones((h, w), dtype=bool)
+    target = np.zeros((h, w), dtype=np.uint8)
+    target[15, 5:25] = 1
+    flat = np.arange(h * w, dtype=np.float32)  # feature = pixel index, to locate rows
+    X = np.stack([flat, flat])
+    model = lgbm_model(
+        X,
+        valid,
+        cache_dir=tmp_path,
+        tag="neg",
+        params={"n_estimators": 5, "min_child_samples": 2, "num_leaves": 3},
+        neg_min_dist_m=300,
+        neg_per_pos=1000,  # take every eligible negative
+    )
+    model(target, 0)
+    from scipy import ndimage
+
+    d = ndimage.distance_transform_edt(target == 0, sampling=100.0).ravel()
+    neg_idx = seen["X"][seen["y"] == 0, 0].astype(int)
+    assert d[neg_idx].min() >= 300  # no negative within 300 m of a visible fault
+    assert len(neg_idx) == int((d >= 300).sum())  # and every eligible one is used

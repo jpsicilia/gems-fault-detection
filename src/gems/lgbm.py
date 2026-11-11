@@ -16,9 +16,11 @@ the features or parameters change, or the old cache will be reused.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 __all__ = ["DEFAULT_PARAMS", "lgbm_model", "cached_preds"]
 
@@ -55,6 +57,8 @@ def lgbm_model(
     seed: int = 42,
     importances: dict | None = None,
     feature_idx=None,
+    neg_min_dist_m: float = 0.0,
+    pixel_size_m: float = 100.0,
 ):
     """Build a ``model(target, k)`` backed by LightGBM.
 
@@ -62,6 +66,9 @@ def lgbm_model(
     columns follow the valid pixels in row-major order (``valid.ravel()``).
     ``feature_idx`` (optional) selects a subset of its rows, e.g. to drop a
     feature family; only those rows are read from disk.
+    ``neg_min_dist_m`` (optional) keeps as negatives only the pixels at least
+    that far from a visible fault of the fold (computed from ``target``, so the
+    hidden packages are never used). Pixels right next to a fault look like it.
     """
     import lightgbm as lgb
 
@@ -82,6 +89,9 @@ def lgbm_model(
         y = target.ravel()[idx_valid]
         pos = np.flatnonzero(y == 1)
         neg = np.flatnonzero(y == 0)
+        if neg_min_dist_m > 0:
+            d = ndimage.distance_transform_edt(target == 0, sampling=pixel_size_m)
+            neg = neg[d.ravel()[idx_valid[neg]] >= neg_min_dist_m]
         rng = np.random.default_rng(seed + k)
         n_neg = min(neg.size, neg_per_pos * pos.size)
         rows = np.sort(np.concatenate([pos, rng.choice(neg, size=n_neg, replace=False)]))
@@ -102,7 +112,12 @@ def lgbm_model(
             flat[idx_valid[a:b]] = clf.predict_proba(Xc)[:, 1]
         pred = flat.reshape(valid.shape)
 
-        np.save(path, pred.astype(np.float16))
+        # Write to a temporary file and rename it when complete: a crash or a
+        # power cut can then never leave a truncated cache file behind.
+        tmp = path.with_name(path.name + ".part")
+        with open(tmp, "wb") as fh:
+            np.save(fh, pred.astype(np.float16))
+        os.replace(tmp, path)
         if importances is not None:
             importances[(tag, k)] = clf.booster_.feature_importance("gain")
         return pred
