@@ -60,6 +60,21 @@ Format: date — decision. Options considered. Why.
   and does not change the decision.
 - Next: ablation of the 3 km scale (drop it if 5 and 10 km fall less than 1 %).
 
+### 2026-11-11 · Border check fails its rule on 5 km; v4b before R06
+
+- Notebook 16 rule (> 1.03 on 5 km and >= 1 on 10 km in the > 10 km interior) fails on 5 km (1.0225); 10 km holds
+  (1.061). Following the rule, no R06 yet.
+- v4b = the same 48 linearity features with mask-aware filters (normalized convolution: G(value x mask) / G(mask),
+  exact derivatives of the ratio, tensor averaged over valid pixels), + intensity (structure-tensor trace and
+  |largest Hessian eigenvalue| per band and scale) = 72 features, + a coverage cut: NaN where less than 90 % of the
+  effective window is inside the area. The cut was added after measuring, before any v4b result, that normalized
+  convolution leaves about a third of the nearest-fill orientation bias at the edge (edge-cut noise, 3 km:
+  cos 2θ -0.82 -> -0.27).
+- Rule, written before: v4b replaces v4 if it does not lose more than 1 % on 5 km and on 10 km (it is cleaner), or if
+  it wins. R06 = the winner between v4 and v4b, expectation ≈ 0.22.
+- The nearest-fill notebook 16 printout said "likely a border artefact"; that wording was too strong for the result
+  (see the finding) and was changed to report only the rule.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -119,6 +134,13 @@ Format: date — decision. Options considered. Why.
   Second feature overall: `det_elev__lin300_coh` (escarpments). At 3 km, mostly orientation.
 - Excess mass within 1 km of visible faults rose slightly (5 km: 3.31 → 3.48); the recipe's suppression removes it.
 - Open question: is the 3 km orientation geology or an artefact of `nearest_fill` at the edge of the valid area?
+
+### 2026-11-11 · v4's gain holds in the interior (notebook 16)
+
+- The gain holds in the interior on 10 km and shrinks on 5 km; there is no evidence that it depends on the edge.
+- v4/v2: 5 km 1.039 (all) -> 1.032 (> 3 km from the edge) -> 1.023 (> 10 km); 10 km 1.071 -> 1.066 -> 1.061.
+- Lit pixels within 3 km of the edge: v2 0.097, v4 0.094, area 0.091 (10 km band: 0.314, 0.308, 0.310). v4 does not
+  lean on the edge.
 
 ## Forum clarifications
 
