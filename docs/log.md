@@ -47,6 +47,19 @@ Format: date — decision. Options considered. Why.
 
 - **2026-11-10 · Post-processing frozen: suppress < 1000 m from known faults + spacing 300 m + top 1 %.** d, r and x are stable on the CV (notebooks 09, 10, 12). From now on only the model is compared, always with this recipe, as lift over spaced random. Reference: best spaced random of notebook 10 (r 500 m, top 5 %: 0.0835 / 0.0879). LightGBM v1: 0.1500 / 0.1314 = 1.80× / 1.49×. Every new model also reports the mass within 1 km of visible faults against `hidden_share`.
 
+### 2026-11-11 · v4 (linearity features) replaces v2
+
+- Rule written before the run: v4 replaces v2 if it gains more than 3 % on 5 km and does not lose on 10 km.
+- Result (frozen recipe, pooled DTI): 5 km 0.1503 → 0.1561 (+3.9 %), 10 km 0.1321 → 0.1414 (+7.1 %),
+  1 km 0.1533 → 0.1582 (+3.2 %). **v4 replaces v2.**
+- Before R06, a border check (notebook 16, no retraining): `nearest_fill` + 3 km filters can draw stripes
+  perpendicular to the edge of the valid area. Rule written before: if v4/v2 in the > 10 km interior stays
+  above 1.03 on 5 km and ≥ 1 on 10 km, the gain is not a border artefact; otherwise v4b (mask-aware
+  filters + intensity features) comes first.
+- R06 expectation, written before uploading: ≈ 0.22 (R05 × 1.04–1.07); a difference with R05 below 5 % is noise
+  and does not change the decision.
+- Next: ablation of the 3 km scale (drop it if 5 and 10 km fall less than 1 %).
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -96,6 +109,16 @@ Format: date — decision. Options considered. Why.
 - **R05 public 0.2095 (2026-11-10).** CV 0.150 / 0.131. Expectations: above R03 (14×) and R01 (6.7×) as expected; above the expected range 0.08–0.14 (LB/CV = 1.40 vs 1.12 for slope_gradient). The CV ranks the three comparable submissions like the leaderboard (R02 < R03 < R05) but is pessimistic in absolute terms. Causes cannot be separated: new faults farther from known ones, a different truth density in the public subset, training on 100 % of the faults, public-subset noise.
 
 - **Suppression with spacing (notebook 12, 2026-11-10).** d stays at 1000 m: 1500 m beats 1000 m on 0/9 outputs (5 km) and 7/9 (10 km). Best d for r 300 + top 1 %: 1000 m on 5 and 1 km, 1500 m on 10 km (+5 %; −6 % on 5 km), within one grid step. The 1.92× / 1.58× lift printed there is against random restricted to x ≤ 2 %; the fair lift is notebook 10's 1.80× / 1.49×.
+
+### 2026-11-11 · Linearity features: first real model gain (notebook 15)
+
+- 48 features: structure-tensor coherence, orientation (sin 2θ, cos 2θ) and signed Hessian ratio at 300 m,
+  1 km and 3 km on det_elev, iso_grav_anom, rtp and depth_to_base_surf. Stack: 143 features.
+- Lift over the best spaced random: 1.87× (5 km), 1.61× (10 km).
+- Linearity features carry 28.7 % of the total gain; by scale 300 m 6.7 %, 1 km 7.6 %, 3 km 14.4 %.
+  Second feature overall: `det_elev__lin300_coh` (escarpments). At 3 km, mostly orientation.
+- Excess mass within 1 km of visible faults rose slightly (5 km: 3.31 → 3.48); the recipe's suppression removes it.
+- Open question: is the 3 km orientation geology or an artefact of `nearest_fill` at the edge of the valid area?
 
 ## Forum clarifications
 

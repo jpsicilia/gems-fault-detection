@@ -110,7 +110,9 @@ def lgbm_model(
             block = features[:, a:b] if fidx is None else features[fidx, a:b]
             Xc = np.ascontiguousarray(block.T)
             flat[idx_valid[a:b]] = clf.predict_proba(Xc)[:, 1]
-        pred = flat.reshape(valid.shape)
+        # Return exactly what the cache will hold (float16 rounding), so a fresh
+        # run and a cached rerun give the same ranking and the same recipe output.
+        pred = flat.reshape(valid.shape).astype(np.float16).astype(np.float32)
 
         # Write to a temporary file and rename it when complete: a crash or a
         # power cut can then never leave a truncated cache file behind.
