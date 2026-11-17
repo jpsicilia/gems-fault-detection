@@ -205,6 +205,21 @@ Source: INGENIOUS Great Basin Regional Dataset Compilation (doi:10.15121/1881483
 - **Consequences:** regional context only, as before. No change for tree models. For neural
   networks use log1p, which suits a density spanning several orders of magnitude.
 
+### 2026-11-17 · Forum: labels, new-fault definition, scoring
+
+- Hand-labeling is permitted if the labels are saved and provided on request (thread 11543, Oct 1). Review of
+  code-generated candidates by a generative-AI model is also allowed if declared (rules 3.2); reproducibility is
+  assessed case by case at finalist verification (3.5).
+- Eligibility requirements apply to all competitors, and all attest compliance. This project is personal learning,
+  not prize-seeking: no eligibility attestation will be made.
+- The organizers do not disclose the sources or fault types behind the test faults. In phase 2 the test set is updated
+  by expert review of all phase 1 submissions.
+- "New fault" = any fault pixel not already in USGS/INGENIOUS, including continuations beyond a known fault's end,
+  splays and parallel strands. Our recipe suppresses everything within 1000 m of known faults, and the CV hides whole
+  packages, so it cannot measure lost continuations: a blind spot to test with a "tips" practice.
+- Leaderboard score pools TP/FP/FN over all public-test pixels into one Tversky index (same as our CV); private
+  leaderboard the same; final re-evaluation on the whole GeoDAWN area.
+
 ## Open issues
 
 - Notebook figures were committed once (commit `ae59fac`). Clean the history before making
