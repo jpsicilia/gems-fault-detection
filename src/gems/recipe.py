@@ -36,17 +36,22 @@ def apply_recipe(
     frac: float = FRAC,
     pixel_size_m: float = 100.0,
     dist: np.ndarray | None = None,
+    exempt: np.ndarray | None = None,
 ) -> np.ndarray:
     """Binary map (1 lit, 0 off, NaN outside ``valid``) from a probability map.
 
     ``known`` is 1 on known faults. ``scored`` restricts the budget and the
     selection (default: ``valid``). Pass ``dist`` (distance to known faults)
-    to avoid recomputing it.
+    to avoid recomputing it. ``exempt`` marks pixels the suppression leaves
+    alone (e.g. ``gems.tips.end_exemption``: where a continuation would be).
     """
     known_mask = np.asarray(known) > 0
     if dist is None:
         dist = distance_to_known(known_mask.astype(np.uint8), pixel_size_m=pixel_size_m)
     s = suppress_near(pred, known_mask.astype(np.uint8), d_m, dist=dist)
+    if exempt is not None:
+        keep = np.asarray(exempt, dtype=bool) & ~known_mask
+        s = np.where(keep, np.asarray(pred, dtype=np.float32), s)
     pool = valid if scored is None else (valid & scored)
     among = pool & ~known_mask
     plain = top_fraction(s, valid, frac, among=among)
