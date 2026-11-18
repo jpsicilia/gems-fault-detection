@@ -99,6 +99,16 @@ Format: date — decision. Options considered. Why.
   by the rule the current suppression (A) stays.
 - Next (Nov 19): v5b = v5a + HGM ridges (buried faults); rule: replaces v5a if > 3 % on 5 km and no loss on 10 km.
 
+### 2026-11-18 · v5b does not replace v5a; R07 = v5a with the frozen recipe
+
+- v5b (v5a + 16 HGM-ridge features on iso_grav_anom and rtp at 1 and 3 km): 0.1640 / 0.1509 / 0.1640 vs v5a
+  0.1660 / 0.1519 / 0.1649. Rule (> 3 % on 5 km, no loss on 10 km) fails: v5a stays.
+- R07 = v5a trained on all known faults + frozen recipe (current suppression). Expectation written before uploading:
+  ≈ 0.24 (R06 0.2265 × 1.04–1.10 ≈ 0.236–0.249). Selection: R07 >= 0.85 × R06 = 0.1925 → select R07; otherwise keep R06
+  and investigate.
+- Stack writing order fixed in notebook 21: the feature names are written (atomically) before the stack gets its final
+  name, after an interrupted run left a complete stack with an empty names file.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -191,6 +201,12 @@ Format: date — decision. Options considered. Why.
   contains nothing else: the real share is unknown.
 - The DEM check (one EarthMRI_2020 tile) found the Earth Engine 3DEP 10 m to be lidar-derived (RMSE 0.56 m, 96 % of
   the fine relief); the 2021 projects were not checked.
+
+### 2026-11-18 · The CV can only reward what its labels hold
+
+- HGM ridges (edges of buried bodies, Blakely and Simpson 1986) take 4.4 % of the gain and add no score. The known
+  faults are mostly surface-expressed Quaternary faults, so the CV can neither reward buried-fault features nor, as the
+  tips practice showed, continuations of known faults. Both are possible parts of the real exam whose share is unknown.
 
 ## Forum clarifications
 
