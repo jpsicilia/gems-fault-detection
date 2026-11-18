@@ -109,6 +109,13 @@ Format: date — decision. Options considered. Why.
 - Stack writing order fixed in notebook 21: the feature names are written (atomically) before the stack gets its final
   name, after an interrupted run left a complete stack with an empty names file.
 
+### 2026-11-18 · R07 selected; R08 probe (reference U-Net + recipe) before investing in v7
+
+- R07 (v5a + frozen recipe) = 0.2257 vs R06 0.2265. Rule (R07 >= 0.1925): R07 selected; the choice is made with the CV.
+- From now on, expectation ranges include the leaderboard noise (previous score × CV gain, ± 5 %).
+- R08 = raw R01 (reference U-Net, 0.0311) + frozen recipe, a diagnostic never selected. Expectation ≈ 0.20 (0.10–0.25).
+  Reading rule: >= 0.2257 strong support for v7; 0.15–0.2257 v7 as planned; < 0.15 v7 keeps only the 1-fold gate.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -207,6 +214,12 @@ Format: date — decision. Options considered. Why.
 - HGM ridges (edges of buried bodies, Blakely and Simpson 1986) take 4.4 % of the gain and add no score. The known
   faults are mostly surface-expressed Quaternary faults, so the CV can neither reward buried-fault features nor, as the
   tips practice showed, continuations of known faults. Both are possible parts of the real exam whose share is unknown.
+
+### 2026-11-18 · R07 = 0.2257: the first CV gain that does not show on the leaderboard
+
+- CV +6.3 % (5 km) / +7.4 % (10 km) over v4, leaderboard −0.4 % (within the ±5 % noise band). Either noise of the
+  public subset or a gain specific to the CV's scarp-expressed faults. The CV still orders R02 < R03 < R05 < R06; R07 and
+  R06 are tied on the leaderboard.
 
 ## Forum clarifications
 
