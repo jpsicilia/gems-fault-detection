@@ -87,6 +87,18 @@ Format: date — decision. Options considered. Why.
 - R06 (LightGBM v4 + frozen recipe) = 0.2265 vs R05 0.2095 (+8.1 %). Expectation written before: ≈ 0.22
   (0.218–0.224). Rule (R06 >= 0.18): R06 selected.
 
+### 2026-11-17 · Plan v2; v5a replaces v4; the recipe keeps the current suppression
+
+- Plan to the close (Notion), with four adjustments: tips practice with retraining (no leak); DEM provenance before
+  reading v5a; hand labels reduced to 2 sessions (hard negatives, certain scarps) and only a secondary exam; U-Net in
+  stages (1 fold first, "trained on all" vs cross-fitting by blocks, Kaggle data always private).
+- Provenance: the Earth Engine 3DEP 10 m is the lidar version (rule corr curv30 ≥ 0.90 and slope30 ≥ 0.95 vs a 1 m
+  EarthMRI_2020 tile: 0.985 / 0.997). v5a is read as exported; v5a' not needed; 1 m moved after the close.
+- v5a (v4 + 27 terrain features from the 10 m DEM) replaces v4: 0.1660 / 0.1519 / 0.1649 (+6.3 / +7.4 / +4.2 %).
+- Tips practice: end-aware suppression (B) doubles the score on continuations but loses 3.8 % on the main 10 km CV;
+  by the rule the current suppression (A) stays.
+- Next (Nov 19): v5b = v5a + HGM ridges (buried faults); rule: replaces v5a if > 3 % on 5 km and no loss on 10 km.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -167,6 +179,18 @@ Format: date — decision. Options considered. Why.
 - +8.1 % over R05, above R05's noise band (0.199–0.220). Closer to the 10 km practice gain (+7.1 %) than to 5 km
   (+3.9 %): consistent with the real exam behaving like the hard practice (third such sign; one score, weak evidence).
 - The CV ranks submissions like the leaderboard (R06 > R05 > R03 > R02) and stays pessimistic in absolute values.
+
+### 2026-11-17 · Lidar terrain at 10 m is the biggest single gain so far; continuations are a blind spot
+
+- v5a: +6.3 % (5 km), +7.4 % (10 km) over v4; lift 1.99× / 1.73× over spaced random. Holds in the interior (> 10 km
+  from the edge: 1.053 / 1.068) and does not lean on the edge. Top feature: coherence of the 10 m relief at 300 m (max
+  per cell). Cumulative since v2: +10 % (5 km), +15 % (10 km).
+- Tips practice (161 packages ≥ 6 km, last 2 km at each end hidden, retrained): 64 % of tip pixels lie within 1000 m
+  of the visible core, so the current suppression removes them; end-aware suppression doubles the tips score (0.027 →
+  0.056) but costs 0.9 % / 3.8 % on the main CV. The main CV cannot contain continuations and the tips practice
+  contains nothing else: the real share is unknown.
+- The DEM check (one EarthMRI_2020 tile) found the Earth Engine 3DEP 10 m to be lidar-derived (RMSE 0.56 m, 96 % of
+  the fine relief); the 2021 projects were not checked.
 
 ## Forum clarifications
 
