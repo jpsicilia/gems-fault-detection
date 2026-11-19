@@ -140,6 +140,12 @@ Format: date — decision. Options considered. Why.
   Expectation: U-Net / LightGBM ~ 0.9 (0.6-1.2). Check: LightGBM v5a must reproduce 0.1660 on Kaggle.
 - The next submission number is R09 (R08 was the probe of the reference U-Net).
 
+### 2026-11-19 · v7b fold 0: the gate passes, the U-Net goes on to the full CV
+
+- Notebook 24 ran end to end on Kaggle (T4, 33 min); LightGBM v5a reproduced 0.1660 there. Fold 0 of 5 km:
+  LightGBM 0.1660, U-Net with everything 0.1593, cross-fitting 0.1669. Rule: better / LightGBM = 1.005 >= 0.5 ->
+  full CV and blend. The variant rule (within 5 % -> with everything) picks with everything.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -251,6 +257,15 @@ Format: date — decision. Options considered. Why.
   across model types.
 - Only 52 % of R08's picks lie within 300 m of R07's: the two models disagree on half the places, a reason to expect a
   blend to help (to be measured on the CV).
+
+### 2026-11-19 · v7b fold 0: a U-Net on par with LightGBM, cross-fitting looks better, and the blend gains
+
+- The first U-Net already matches LightGBM v5a on fold 0 (1.005 x with cross-fitting), untuned.
+- Cross-fitting beats with everything on DTI (+4.8 %, inside the noise margin), on the ranking of the hidden
+  faults (AP 0.0207 vs 0.0173) and on the probability they get (1.66 vs 1.52 x the far-area mean): the pattern
+  that memorising the hidden faults as 0s would produce. One fold, one seed.
+- Blend (information only) with LightGBM at w = 0.5: 0.1801 (+8.5 %); the weight must come from the full CV.
+- Early stopping is noisy (best epochs 6-26); a decaying learning rate or weight averaging would smooth it.
 
 ## Forum clarifications
 
