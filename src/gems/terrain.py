@@ -15,11 +15,17 @@ Earth Engine, so both computations use the same numbers.
 
 ``block_summaries`` reduces a 10 m map to the 100 m grid: max, p90 and standard
 deviation of the f x f subpixels of each cell (f = 10). ``load_exports`` places
-exported 100 m GeoTIFF pieces on the reference grid.
+exported GeoTIFF pieces on the reference grid (100 m, or a nested finer grid).
+
+v7b (the 20 m U-Net) uses four maps at 20 m instead of summaries:
+``fine_features`` computes them on the 10 m grid and ``block_mean`` averages the
+2 x 2 subpixels of each 20 m pixel. All four are rotation invariant, so the
+90-degree rotations and flips used as augmentation leave their meaning intact.
 """
 
 from __future__ import annotations
 
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -34,11 +40,22 @@ __all__ = [
     "block_summaries",
     "terrain_band_names",
     "load_exports",
+    "FINE_BANDS",
+    "FINE_INT16_SCALE",
+    "NODATA_INT16",
+    "fine_features",
+    "block_mean",
 ]
 
 TERRAIN_KINDS = ("slope", "coh", "curv")
 SUMMARIES = ("max", "p90", "stdDev")  # Earth Engine's suffixes
 _EPS = 1e-12
+
+# v7b: the 20 m channels, and the factor each is multiplied by before rounding
+# to int16 in the Earth Engine export (value = int16 / scale).
+FINE_BANDS = ("slope30", "lap30", "relief200", "coh100")
+FINE_INT16_SCALE = {"slope30": 100.0, "lap30": 1e5, "relief200": 50.0, "coh100": 1e4}
+NODATA_INT16 = -32768
 
 
 def gauss_kernels(sigma_px: float, truncate: float = 4.0):
@@ -120,15 +137,31 @@ def terrain_band_names(scales_m=(30, 100, 300)) -> list[str]:
 
 
 def load_exports(
-    paths, ref_transform, shape, n_bands: int, *, pixel_size_m: float = 100.0
+    paths,
+    ref_transform,
+    shape,
+    n_bands: int,
+    *,
+    pixel_size_m: float = 100.0,
+    out: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Place exported pieces (EPSG:32611, 100 m, same band order) on the reference grid.
+    """Place exported pieces (EPSG:32611, same band order) on the reference grid.
 
-    Pixels no piece covers stay NaN. Raises if a piece is not aligned with the grid.
+    ``shape`` and ``pixel_size_m`` describe the target grid: the reference grid
+    itself (100 m) or a grid nested in it with the same origin (e.g. 20 m and
+    ``shape`` 5x the reference). Without ``out``, the result is float32 and the
+    pixels no piece covers stay NaN. With ``out`` (any dtype, e.g. an int16
+    memmap pre-filled with a nodata value), the raw values are written into it
+    and it is returned. Raises if a piece is not aligned with the grid.
     """
     import rasterio
 
-    cube = np.full((n_bands, *shape), np.nan, dtype=np.float32)
+    if out is None:
+        cube = np.full((n_bands, *shape), np.nan, dtype=np.float32)
+    else:
+        if out.shape != (n_bands, *shape):
+            raise ValueError(f"out has shape {out.shape}, expected {(n_bands, *shape)}")
+        cube = out
     for p in sorted(Path(x) for x in paths):
         with rasterio.open(p) as src:
             t = src.transform
@@ -143,9 +176,47 @@ def load_exports(
             if src.count != n_bands:
                 raise ValueError(f"{p.name}: {src.count} bands, expected {n_bands}")
             c0, r0 = int(round(c0)), int(round(r0))
-            a = src.read(masked=True).astype(np.float32).filled(np.nan)
+            if out is None:
+                a = src.read(masked=True).astype(np.float32).filled(np.nan)
+            else:
+                a = src.read().astype(cube.dtype, copy=False)
             rs, cs = max(r0, 0), max(c0, 0)
             re, ce = min(r0 + src.height, shape[0]), min(c0 + src.width, shape[1])
             if re > rs and ce > cs:
                 cube[:, rs:re, cs:ce] = a[:, rs - r0 : re - r0, cs - c0 : ce - c0]
     return cube
+
+
+def fine_features(dem: np.ndarray, *, pixel_size_m: float = 10.0) -> dict[str, np.ndarray]:
+    """The four v7b channels on the DEM grid (``block_mean(a, 2)`` takes them to 20 m).
+
+    - ``slope30``: degrees, as in ``terrain_features`` at L = 30 m (sigma_d = 15 m).
+    - ``lap30``: Laplacian hxx + hyy at sigma_d = 15 m, 1/m. Signed: negative on
+      a convex crest (top of a scarp), positive on a concave foot.
+    - ``relief200``: dem minus its Gaussian smoothing at sigma = 200 m, metres:
+      the local step of a scarp without the regional slope (global units, so
+      flat areas are not exaggerated as with a per-tile z-score).
+    - ``coh100``: structure-tensor coherence at L = 100 m, as in ``terrain_features``.
+    """
+    p = float(pixel_size_m)
+    dem = np.asarray(dem, dtype=np.float64)
+    g, dg, d2g = gauss_kernels(15.0 / p)
+    gx, gy = separable(dem, dg, g), separable(dem, g, dg)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy) / p))
+    lap = (separable(dem, d2g, g) + separable(dem, g, d2g)) / p**2
+    gs, _, _ = gauss_kernels(200.0 / p)
+    relief = dem - separable(dem, gs, gs)
+    coh = terrain_features(dem, (100,), pixel_size_m=p)["coh100"]
+    out = {"slope30": slope, "lap30": lap, "relief200": relief, "coh100": coh}
+    return {k: np.asarray(out[k], dtype=np.float32) for k in FINE_BANDS}
+
+
+def block_mean(a: np.ndarray, f: int = 2) -> np.ndarray:
+    """Mean of each f x f block, ignoring NaN (shape must divide by f)."""
+    h, w = a.shape
+    if h % f or w % f:
+        raise ValueError(f"shape {a.shape} is not a multiple of {f}")
+    b = np.asarray(a, dtype=np.float64).reshape(h // f, f, w // f, f)
+    with warnings.catch_warnings():  # all-NaN blocks give NaN, silently
+        warnings.simplefilter("ignore", category=RuntimeWarning)
+        return np.nanmean(b, axis=(1, 3)).astype(np.float32)

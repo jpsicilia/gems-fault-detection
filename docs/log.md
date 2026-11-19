@@ -121,6 +121,25 @@ Format: date — decision. Options considered. Why.
 - R08 (raw reference U-Net R01 + frozen recipe) = 0.1872, inside the expectation (0.10–0.25). Reading rule
   (0.15–0.2257): v7 as planned. R08 has no CV and is not selected.
 
+### 2026-11-18 · v7b: the 20 m U-Net (Pablo's choice), with the rules written before the run
+
+- Pablo kept the 20 m U-Net of the plan (v7b) rather than a 100 m one. Inputs: four relief channels at 20 m
+  (slope30, lap30, relief200, coh100; `gems.terrain.fine_features`) exported by Earth Engine as int16, clipped to the
+  valid area + 2 km (`scripts/export_terrain_v7b.py`, checked against the local computation by
+  `scripts/check_terrain_v7b_test.py`). A 20 m stem gives one descriptor per 100 m cell (footprint 260 m); the
+  competition bands, the 27 v5a summaries and two masks enter at 100 m (bringing the geophysics to 20 m adds no
+  information and multiplies the size by 25). Output at 100 m, the grid of the labels, the CV and the recipe.
+- Own PyTorch U-Net (`gems.unet`), not the reference one: the input has two resolutions. Overlap-tile inference
+  (each cell from the centre of one tile, so no averaging bug), global Gauss-rank normalisation stored as int8
+  (`gems.normalize`), focal loss (gamma 2, alpha 0.25), cells next to a visible fault left out of the loss, early
+  stopping only on visible faults of a held-out group.
+- Notebook 24, on Kaggle with two private datasets (`scripts/package_v7b_kaggle.py`): fold 0 of the 5 km practice,
+  "with everything" (1 model) against cross-fitting (5 models, groups aligned with the CV, `gems.crossfit`). Rules:
+  gate = runs end to end with both variants scored; variant for the full CV = the higher DTI (within 5 % -> with
+  everything); full CV + blend on Nov 24-26 only if the better variant reaches >= 0.5 x LightGBM v5a on that fold.
+  Expectation: U-Net / LightGBM ~ 0.9 (0.6-1.2). Check: LightGBM v5a must reproduce 0.1660 on Kaggle.
+- The next submission number is R09 (R08 was the probe of the reference U-Net).
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
