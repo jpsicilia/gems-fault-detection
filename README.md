@@ -4,7 +4,6 @@ Geological fault detection for the
 [GEMS Prize Challenge](https://gems.drivendata.org) (U.S. DOE / DrivenData), in the
 GeoDAWN region of western Nevada and eastern California.
 
-**Status:** in progress. The repository is private while the competition runs.
 
 ## Approach
 
