@@ -116,6 +116,11 @@ Format: date — decision. Options considered. Why.
 - R08 = raw R01 (reference U-Net, 0.0311) + frozen recipe, a diagnostic never selected. Expectation ≈ 0.20 (0.10–0.25).
   Reading rule: >= 0.2257 strong support for v7; 0.15–0.2257 v7 as planned; < 0.15 v7 keeps only the 1-fold gate.
 
+### 2026-11-18 · R08 probe read: v7 as planned; R07 stays selected
+
+- R08 (raw reference U-Net R01 + frozen recipe) = 0.1872, inside the expectation (0.10–0.25). Reading rule
+  (0.15–0.2257): v7 as planned. R08 has no CV and is not selected.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -220,6 +225,13 @@ Format: date — decision. Options considered. Why.
 - CV +6.3 % (5 km) / +7.4 % (10 km) over v4, leaderboard −0.4 % (within the ±5 % noise band). Either noise of the
   public subset or a gain specific to the CV's scarp-expressed faults. The CV still orders R02 < R03 < R05 < R06; R07 and
   R06 are tied on the leaderboard.
+
+### 2026-11-18 · R08 = 0.1872: the recipe works on a U-Net too, and the U-Net picks different places
+
+- ×6.0 over the raw R01 (0.0311), close to the ×6.4 measured on the CV for LightGBM: the post-processing transfers
+  across model types.
+- Only 52 % of R08's picks lie within 300 m of R07's: the two models disagree on half the places, a reason to expect a
+  blend to help (to be measured on the CV).
 
 ## Forum clarifications
 
