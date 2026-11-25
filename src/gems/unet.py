@@ -47,6 +47,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from scipy import ndimage
 
+from gems.blend import rank01  # noqa: F401  (kept importable from here)
 from gems.normalize import INT8_SCALE
 
 __all__ = [
@@ -449,17 +450,3 @@ def train_model(
         best_epoch = n_epochs
     model.eval()
     return model, history, best_epoch
-
-
-def rank01(pred: np.ndarray, valid: np.ndarray) -> np.ndarray:
-    """Average ranks of ``pred`` over ``valid``, scaled to (0, 1]; NaN outside.
-
-    Used to blend two models whose probabilities live on different scales: the
-    recipe only looks at the order of the scores.
-    """
-    from scipy.stats import rankdata
-
-    out = np.full(pred.shape, np.nan, dtype=np.float32)
-    v = np.nan_to_num(np.asarray(pred, dtype=np.float64)[valid], nan=-np.inf)
-    out[valid] = (rankdata(v, method="average") / v.size).astype(np.float32)
-    return out
