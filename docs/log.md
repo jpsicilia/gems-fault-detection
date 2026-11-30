@@ -146,6 +146,15 @@ Format: date — decision. Options considered. Why.
   LightGBM 0.1660, U-Net with everything 0.1593, cross-fitting 0.1669. Rule: better / LightGBM = 1.005 >= 0.5 ->
   full CV and blend. The variant rule (within 5 % -> with everything) picks with everything.
 
+### 2026-11-30 · full CV of v7b: the rules pick with everything, and the blend with LightGBM becomes R09
+
+- Notebook 25 (rules of 2026-11-19): cross-fitting won on 5 km (+6.7 %) but lost on 10 km (-2.4 %), so the
+  variant is with everything; it loses to LightGBM on 5 km, so LightGBM stays the best single model; the blend
+  with LightGBM at w = 0.5 (chosen on 5 km: 0.1728, +4.1 %) holds on 10 km (0.1675 vs 0.1519) -> R09.
+- Deviation from the plan: experiments froze on 2026-11-28; R09 is built on 2026-11-30. Nothing new is tried:
+  the rules of 2026-11-19 are applied to runs launched on 2026-11-25. Notebook 26 is rerun with
+  `VARIANT = "with everything"` (its first run trained cross-fitting, before the 10 km verdict).
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -267,7 +276,26 @@ Format: date — decision. Options considered. Why.
 - Blend (information only) with LightGBM at w = 0.5: 0.1801 (+8.5 %); the weight must come from the full CV.
 - Early stopping is noisy (best epochs 6-26); a decaying learning rate or weight averaging would smooth it.
 
+### 2026-11-30 · v7b on the full CV: the U-Net helps in a blend, and 10 km reverses the variant
+
+- The untuned U-Net is on par with LightGBM (0.97-1.08 x) and the rank blend gains +4 % (5 km) and +10 %
+  (10 km) over LightGBM alone: the two models see different things.
+- Cross-fitting won every 5 km fold but lost on 10 km, driven by one fold (0.1247). The memorising hypothesis
+  had support on 5 km, not on 10 km: with bigger blocks the U-Net varies a lot from fold to fold. Writing the
+  rule before the 10 km run kept us from choosing the variant that loses on the hard control.
+- Notebook 26 (cross-fitting on all known faults): best epochs {25, 11, 7, 30, 14}, validation AP 0.074-0.120
+  for a fault share of ~0.012 per group (6-10 x chance), more than in the CV (~5-6 x).
+
 ## Forum clarifications
+
+### 2026-11-21 · Final round: how the expert panel uses the submissions (thread 11611)
+
+- The panel decides how to review and which candidates to look at; no more detail is shared. Probability
+  values are used in scoring through the published metric.
+- Evidence used by the experts: nothing beyond the problem description.
+- A fault already on a published geologic map but not in USGS/INGENIOUS can be added to the Phase 2 labels if
+  the experts verify it; the excluded USGS/INGENIOUS set stays the same (our 1 km suppression stays right).
+
 
 - Weekly submission limit: the one shown on the platform prevails (staff).
 - Known faults are masked pixel-exact in scoring; predictions next to a known fault and far
