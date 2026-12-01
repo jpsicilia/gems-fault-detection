@@ -5,9 +5,20 @@ leaderboard: if both move together, the local CV can be trusted to pick the fina
 
 ## Experiments and submissions
 
-| Date | ID | What changed | Local CV DTI (mean ± sd) | Public leaderboard DTI | Submitted? | Notes |
-|------|----|--------------|--------------------------|------------------------|------------|-------|
-|      |    |              |                          |                        |            |       |
+CV = pooled DTI over the 5 folds of the practice (2026-10-07 decision). "—" = no CV (trained on all faults) or not
+measured.
+
+| ID | What changed | CV 5 km | CV 10 km | Public | Selected | Source |
+|----|--------------|---------|----------|--------|----------|--------|
+| R01 | Reference U-Net (challenge's reference solution), raw | — | — | 0.0311 | until R05 | log 2026-11-10, 2026-11-18 (R08); notebook 11 |
+| R02 | `distance_prior`, raw | 0.0107 | 0.0071 | 0.0050 | no | CV: notebook 11; public: log, finding notebook 07 |
+| R03 | `slope_gradient`, raw | 0.0130 | 0.0130 | 0.0146 | no | CV: notebook 11; public: log, finding notebook 07 |
+| R04 | `ones` (1 in the valid area), raw | 0.0119 | — | not submitted | no | notebook 07 |
+| R05 | LightGBM v1 + recipe | 0.1500 | 0.1314 | 0.2095 | until R06 | log 2026-11-10 |
+| R06 | LightGBM v4 + recipe | 0.1561 | 0.1414 | 0.2265 | until R07 | log 2026-11-11 |
+| R07 | LightGBM v5a + recipe | 0.1660 | 0.1519 | 0.2257 | until R09 | log 2026-11-17, 2026-11-18 |
+| R08 | Reference U-Net + recipe (diagnostic) | — | — | 0.1872 | never | log 2026-11-18 |
+| R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 | **final** | log 2026-11-30 |
 
 ## Decisions
 
@@ -205,6 +216,8 @@ Format: date — decision. Options considered. Why.
 - Next for modelling: multi-scale neighbourhood features (~0.3, 1, 3 km), gradient direction,
   CV block size comparison, and a with/without regional bands experiment.
 
+### 2026-11-06 to 2026-11-10 · Validation design, first models and the recipe (notebooks 04-12)
+
 - **Fault packages (notebook 04):** 3,199 8-connected pieces → 1,915 packages (1.67 pieces per package). Median 17 px, max 883. Largest package 1.4 % of fault pixels; top 10 7.5 %. No giant chains.
 - **Distances (notebook 05):** floor (package → nearest package) median 0.50 km, p90 1.48 km; ceiling (any valid non-fault pixel → nearest fault) median 2.35 km, p90 6.89 km. CV medians: 1 km 0.60 · 2 km 0.67 · 5 km 1.20 · 10 km 2.20 · 20 km 4.30 km; 5 km p90 3.80 km, also between floor and ceiling. Folds hold 20 % of fault pixels each (186–187 blocks).
 
@@ -306,14 +319,7 @@ Format: date — decision. Options considered. Why.
 
 ## Forum clarifications
 
-### 2026-11-21 · Final round: how the expert panel uses the submissions (thread 11611)
-
-- The panel decides how to review and which candidates to look at; no more detail is shared. Probability
-  values are used in scoring through the published metric.
-- Evidence used by the experts: nothing beyond the problem description.
-- A fault already on a published geologic map but not in USGS/INGENIOUS can be added to the Phase 2 labels if
-  the experts verify it; the excluded USGS/INGENIOUS set stays the same (our 1 km suppression stays right).
-
+### 2026-10 · Scoring and submissions (staff answers; undated in the original)
 
 - Weekly submission limit: the one shown on the platform prevails (staff).
 - Known faults are masked pixel-exact in scoring; predictions next to a known fault and far
@@ -364,6 +370,14 @@ Source: INGENIOUS Great Basin Regional Dataset Compilation (doi:10.15121/1881483
   packages, so it cannot measure lost continuations: a blind spot to test with a "tips" practice.
 - Leaderboard score pools TP/FP/FN over all public-test pixels into one Tversky index (same as our CV); private
   leaderboard the same; final re-evaluation on the whole GeoDAWN area.
+
+### 2026-11-21 · Final round: how the expert panel uses the submissions (thread 11611)
+
+- The panel decides how to review and which candidates to look at; no more detail is shared. Probability
+  values are used in scoring through the published metric.
+- Evidence used by the experts: nothing beyond the problem description.
+- A fault already on a published geologic map but not in USGS/INGENIOUS can be added to the Phase 2 labels if
+  the experts verify it; the excluded USGS/INGENIOUS set stays the same (our 1 km suppression stays right).
 
 ## Open issues
 
