@@ -18,8 +18,7 @@ metric:
   beta: 0.8    # false-negative weight
 
 cv:
-  # Provisional block size. Justify later (e.g. with the spatial autocorrelation
-  # range of the residuals) and record the decision in docs/registro.md.
+  # Block size fixed on 2026-11-06 by a rule on CV distances (see docs/log.md, "Block size: 5 km").
   block_size_px: 50   # 5 km at 100 m
   n_splits: 5
   seed: 42
