@@ -155,6 +155,11 @@ Format: date — decision. Options considered. Why.
   the rules of 2026-11-19 are applied to runs launched on 2026-11-25. Notebook 26 is rerun with
   `VARIANT = "with everything"` (its first run trained cross-fitting, before the 10 km verdict).
 
+### 2026-11-30 · R09 = 0.2522 is selected
+
+- R09 (U-Net with everything + LightGBM v5a, rank blend w = 0.5, frozen recipe) = 0.2522, +11.7 % over R07,
+  inside the expectation (0.230-0.253). Rule R09 >= 0.1918 -> R09 selected, R07 unselected.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -285,6 +290,13 @@ Format: date — decision. Options considered. Why.
   rule before the 10 km run kept us from choosing the variant that loses on the hard control.
 - Notebook 26 (cross-fitting on all known faults): best epochs {25, 11, 7, 30, 14}, validation AP 0.074-0.120
   for a fault share of ~0.012 per group (6-10 x chance), more than in the CV (~5-6 x).
+
+### 2026-11-30 · R09 = 0.2522: the blend's CV gain shows on the leaderboard
+
+- +11.7 % over R07 on the leaderboard against +4.1 % (5 km) and +10.3 % (10 km) on the CV: the hard control
+  predicted the leaderboard better again (as for R06). R07's CV gain had not shown; this one did.
+- R09 keeps most of R07's places (81 % of its picks within 300 m of R07's) and changes about a fifth: what the
+  U-Net adds is a different ranking, not a different map.
 
 ## Forum clarifications
 
