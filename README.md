@@ -94,6 +94,8 @@ leaderboard.
   - Notebook 08 (2026-11-09): the suppression rule was ambiguous ("unless 300 m wins on all 8" did
     not say against what) and the code compared 300 m with 0 m; after the run it was corrected to
     the stated intent, preferring 1000 m, which beats 300 m on 7/8 outputs (5 km) and 8/8 (10 km).
+  - Notebook 16 (2026-11-11): a printout said "likely a border artefact", wording too strong for
+    the result; it was changed to report only the rule.
   - 2026-11-30: R09 was built two days after the planned experiment freeze (2026-11-28), by
     applying the rules of 2026-11-19 to runs launched on 2026-11-25; nothing new was tried.
     Notebook 26 was rerun with the "with everything" variant, because its first run had trained
