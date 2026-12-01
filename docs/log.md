@@ -177,6 +177,21 @@ Format: date — decision. Options considered. Why.
   By plan v2's rule (in the plan, in Notion; not recorded in this log before), they were the first item to drop if
   time ran short.
 
+### 2026-11-30 · Second deviation from the freeze: notebook 28, rules written before it runs
+
+- Why: after R09 the two U-Net variants still win on different controls (cross-fitting on 5 km, with
+  everything on 10 km), and the recipe was frozen with an older LightGBM. Both can be checked on the CV
+  maps that already exist (notebooks 25 and 26), without training.
+- Grid, fixed before any result (18 configurations): rank blends LightGBM / with everything /
+  cross-fitting = 0.5/0.5/0 (B0 = R09), 0.5/0.25/0.25 and 1/3 each, times the recipes top 1 % (frozen),
+  0.75 %, 1.25 %, 1.5 % at 300 m and 1 %, 1.25 % at 400 m; suppression stays at 1000 m. LightGBM +
+  cross-fitting alone is left out: it was seen in notebook 25, where rule 1 rejected cross-fitting.
+- Rule: a configuration replaces B0 with the frozen recipe only if it is more than 3 % above it on 5 km
+  and not below it on 10 km; among those that pass, the highest on 5 km. None passes -> R09 stays and
+  nothing is uploaded.
+- At most one upload (R10). Expectation 0.2522 x (1 + g), g = mean CV gain over B0, range g +/- 5 points.
+  R10 >= 0.2144 (0.85 x R09) -> select R10. Expected outcome: nothing passes.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
