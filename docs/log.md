@@ -160,6 +160,12 @@ Format: date — decision. Options considered. Why.
 - R09 (U-Net with everything + LightGBM v5a, rank blend w = 0.5, frozen recipe) = 0.2522, +11.7 % over R07,
   inside the expectation (0.230-0.253). Rule R09 >= 0.1918 -> R09 selected, R07 unselected.
 
+### 2026-11-30 · Hand labelling not done
+
+- The two hand-labelling sessions of plan v2 (hard negatives, certain scarps; a secondary exam only) were not done.
+  By plan v2's rule (in the plan, in Notion; not recorded in this log before), they were the first item to drop if
+  time ran short.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -376,3 +382,5 @@ summarising the rules, planning, the initial project structure and code (`metric
 `io.py`, `cv.py`, `features.py`, `packages.py`, `folds.py`, `practice.py`, `baselines.py`, `featurize.py`, `lgbm.py`, `transforms.py`, `spacing.py` and their tests), the design of the spatial validation, the validation, modelling and submission notebooks (04-12), reviewing the reference solution, the
 exploration notebooks (01-03) and their interpretation, the metric validation against the
 official example, and this log. All code is reviewed by the author.
+
+Superseded by AI_USE.md (2026-11-30), which covers the whole project.

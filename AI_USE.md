@@ -1,0 +1,47 @@
+# Use of generative AI
+
+This file discloses how generative AI was used in this repository.
+
+## Claude (claude.ai, Anthropic): throughout the project
+
+Claude was used throughout the project, both as a teacher and as the author of most of the code:
+
+- design of the spatial validation (fault packages, blocks, folds, the 1/5/10 km practices);
+- the modules in `src/gems/`, the scripts in `scripts/`, the generators of the notebooks, and the
+  unit tests in `tests/`;
+- drafting `docs/log.md`, including the rules and expectations written before each experiment and
+  submission.
+
+## What the author did
+
+- Ran everything: locally on a laptop, in Google Earth Engine (terrain exports) and on Kaggle (U-Net
+  training and inference).
+- Reviewed the results.
+- Made the decisions, for example: the 20 m U-Net (v7b) instead of a 100 m one; the four
+  adjustments to plan v2; running both U-Net variants ("with everything" and cross-fitting) on
+  the full CV.
+- Uploaded the submissions.
+- Kept the project organised, in Notion and in this repository.
+
+## Claude Code: close-out
+
+Claude Code was used for the close-out: rewriting `README.md`, writing `CLAUDE.md` and this
+statement, and reviewing the log.
+
+## How decisions were made
+
+Model and submission decisions followed rules written in `docs/log.md` before the results were
+seen. The final submission (R09) was chosen with the local spatial CV, not with the public
+leaderboard.
+
+## Labels and data
+
+- No generative AI was used to label data. No hand labelling was done either: it was planned
+  and dropped for lack of time.
+- No external data were used as model inputs apart from the USGS 3DEP 10 m DEM (public domain),
+  via Google Earth Engine. For a one-time check of that DEM's provenance
+  (`scripts/check_dem_provenance.py`), one USGS 3DEP 1 m lidar tile
+  (`USGS_1M_11_x42y427_NV_WestCentral_EarthMRI_2020_D20.tif`, picked from the download links in
+  `tnm_items.json`, a file provided with the competition data) was downloaded, and the current
+  USGS 1/3 arc-second tile(s) covering the test window were read remotely without being saved.
+  Neither was used as a model input.
