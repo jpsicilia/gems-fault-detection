@@ -18,7 +18,8 @@ measured.
 | R06 | LightGBM v4 + recipe | 0.1561 | 0.1414 | 0.2265 | until R07 | log 2026-11-11 |
 | R07 | LightGBM v5a + recipe | 0.1660 | 0.1519 | 0.2257 | until R09 | log 2026-11-17, 2026-11-18 |
 | R08 | Reference U-Net + recipe (diagnostic) | — | — | 0.1872 | never | log 2026-11-18 |
-| R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 | **final** | log 2026-11-30 |
+| R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 | until R10 | log 2026-11-30 |
+| R10 | U-Net v7b with everything + U-Net v7b cross-fitting + LightGBM v5a, rank blend 1/3 each + recipe with budget 0.75 % | 0.1834 | 0.1737 | 0.2682 | **final** | log 2026-12-01, 2026-12-02 |
 
 ## Decisions
 
@@ -192,6 +193,12 @@ Format: date — decision. Options considered. Why.
 - At most one upload (R10). Expectation 0.2522 x (1 + g), g = mean CV gain over B0, range g +/- 5 points.
   R10 >= 0.2144 (0.85 x R09) -> select R10. Expected outcome: nothing passes.
 
+### 2026-12-02 · R10 = 0.2682 is selected
+
+- R10 (LightGBM v5a, U-Net with everything and U-Net cross-fitting, rank blend 1/3 each; recipe with budget
+  0.75 %, spacing 300 m, suppression 1000 m) = 0.2682, +6.3 % over R09, inside the expectation (0.2646, range
+  0.2520-0.2772). Rule R10 >= 0.2144 -> R10 selected, R09 unselected. Last upload; no more experiments.
+
 ## Findings
 
 ### 2026-10-06 — Data and first exploration (`notebooks/01_exploration.ipynb`)
@@ -331,6 +338,16 @@ Format: date — decision. Options considered. Why.
   predicted the leaderboard better again (as for R06). R07's CV gain had not shown; this one did.
 - R09 keeps most of R07's places (81 % of its picks within 300 m of R07's) and changes about a fifth: what the
   U-Net adds is a different ranking, not a different map.
+
+### 2026-12-01 · Notebook 28: the three-way blend and a smaller budget pass the rule
+
+- Checks passed: notebook 25 reproduced; B0 on the final maps gave back R09 exactly; the R10 file is valid.
+- 4 of 17 challengers passed (> 3 % on 5 km, not below on 10 km). Winner B2 · 0.75 %/300: 0.1834 / 0.1737
+  (+6.1 % / +3.7 % over B0); all 5 folds of 5 km, 3 of 5 on 10 km.
+- Two gains: the three-way blend alone passes with the frozen recipe (+3.4 % / +2.9 %), and the budget of
+  0.75 % adds the rest. Larger budgets (1.25 %, 1.5 %) and spacing 400 m lose for every blend.
+- Leaderboard +6.3 % (0.2682), between the two controls and close to the 5 km gain; the budget change, the
+  riskier part, transferred.
 
 ## Forum clarifications
 
