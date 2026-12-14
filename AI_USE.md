@@ -25,14 +25,14 @@ Claude was used throughout the project, both as a teacher and as the author of m
 
 ## Claude Code: close-out
 
-Claude Code was used for the close-out: rewriting `README.md`, writing `CLAUDE.md` and this
-statement, and reviewing the log.
+Claude Code was used for the close-out: rewriting `README.md`, writing a `CLAUDE.md` working file
+(removed in the final clean-up) and this statement, and reviewing the log.
 
 ## How decisions were made
 
 Model and submission decisions followed rules written in `docs/log.md` before the results were
-seen. The final submission (R09) was chosen with the local spatial CV, not with the public
-leaderboard.
+seen. The final submission (R10) was chosen with a local spatial CV rule written before its run
+(notebook 28), not with the public leaderboard.
 
 ## Labels and data
 
