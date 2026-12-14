@@ -27,7 +27,8 @@ of a new fault earn partial credit, with false positives weighted 0.2 and false 
    fixed by a rule on CV distances, before looking at model error.
 2. **Frozen post-processing ("recipe").** Suppress everything within 1000 m of a known fault, keep
    the top 1 % of scored pixels, with at least 300 m between picks. Chosen on the CV (notebooks
-   08-12) and frozen on 2026-11-10; from then on only the model changes.
+   08-12) and frozen on 2026-11-10. After that only the model changed, except the budget: notebook 28
+   lowered it from 1 % to 0.75 % (rules written before the run).
 3. **LightGBM v1 → v5a.** v1: 19 bands × 6 features (raw value,
    local means and spread, anomaly, gradient). v4: + 48 linearity features
    (structure tensor and Hessian at 300 m, 1 km, 3 km). v5a: + 27 terrain features from the USGS
@@ -38,7 +39,11 @@ of a new fault earn partial credit, with false positives weighted 0.2 and false 
    one model "with everything" (all visible faults) against cross-fitting (5 models on groups
    aligned with the CV folds). The rules picked "with everything".
 5. **Rank blend.** U-Net and LightGBM v5a ranks averaged with weight 0.5 (chosen on 5 km, checked
-   on 10 km), then the frozen recipe.
+   on 10 km), then the frozen recipe (R09).
+6. **Three-way blend and a smaller budget.** Notebook 28 scored a grid fixed before any result, on
+   the CV maps that already existed (nothing was trained): LightGBM v5a, U-Net v7b with everything
+   and U-Net v7b cross-fitting at 1/3 each, with the recipe's budget at 0.75 % instead of 1 %
+   (spacing 300 m and suppression 1000 m unchanged) (R10).
 
 ## Results
 
@@ -54,7 +59,8 @@ Public leaderboard DTI and local CV (pooled DTI over 5 folds). CV is not availab
 | R06 | LightGBM v4 + recipe | 0.1561 | 0.1414 | 0.2265 |
 | R07 | LightGBM v5a + recipe | 0.1660 | 0.1519 | 0.2257 |
 | R08 | Reference U-Net + recipe (diagnostic, never selectable) | — | — | 0.1872 |
-| **R09** | **U-Net v7b + LightGBM v5a, rank blend w = 0.5 + recipe (selected)** | **0.1728** | **0.1675** | **0.2522** |
+| R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 |
+| **R10** | **U-Net v7b with everything + U-Net v7b cross-fitting + LightGBM v5a, rank blend 1/3 each + recipe with budget 0.75 % (selected, final)** | **0.1834** | **0.1737** | **0.2682** |
 
 R04 (a constant map) was prepared as a scale reference but not submitted, to avoid probing the
 leaderboard.
@@ -82,7 +88,12 @@ leaderboard.
   (10 km) on the CV over LightGBM v5a alone, and +11.7 % on the leaderboard (R09 vs R07).
 - **Writing the rule before the run paid off.** Cross-fitting won every 5 km fold but lost on
   10 km; the rule, written before the 10 km run, kept the variant that loses on the hard control
-  out of the final submission.
+  out of the R09 submission.
+- **The three-way blend and a smaller budget added a little more (notebook 28).** The three-way
+  blend passed its rule on its own with the frozen recipe (+3.4 % / +2.9 % over R09's configuration
+  on 5 km / 10 km); the budget of 0.75 % added the rest (+6.1 % / +3.7 %). On the leaderboard R10
+  gained +6.3 %, between the two controls and close to the 5 km gain: the budget change, the
+  riskier part, transferred.
 
 ## Protocol
 
@@ -100,6 +111,9 @@ leaderboard.
     applying the rules of 2026-11-19 to runs launched on 2026-11-25; nothing new was tried.
     Notebook 26 was rerun with the "with everything" variant, because its first run had trained
     cross-fitting before the 10 km verdict.
+  - Notebook 28 (2026-11-30): a second deviation from the freeze, recorded in the log. A small
+    grid of blends and recipe budgets on the existing CV maps, with the grid, the rule, the
+    expectation and at most one upload (R10) written before the run.
 
 ## Data and reproducibility
 
@@ -112,10 +126,12 @@ leaderboard.
   were used.
 - **Kaggle:** notebooks 24-26 (U-Net) run on Kaggle (GPU T4) with two private datasets built by
   `scripts/package_v7b_kaggle.py`; they stay private because they contain competition data.
-  `kaggle_01_reference_solution.ipynb` is a copy of the challenge's reference solution (R01); its
-  upstream repository has no license file, so it is kept for comparison only.
+- **Reference solution:** R01 and R08 use the challenge's reference solution,
+  [drivendataorg/gems-prize-reference-solution](https://github.com/drivendataorg/gems-prize-reference-solution)
+  (not included here: its repository has no license file).
 - **Notebooks** run in numeric order: 01-03 exploration, 04-07 validation design, 08-23 LightGBM,
-  recipe and probes, 24-27 U-Net and blend. Reusable logic lives in `src/gems/`.
+  recipe and probes, 24-27 U-Net and blend, 28 three-way blend and recipe budget. Reusable logic
+  lives in `src/gems/`. Submissions R01-R10 are written to `data/submissions/` (gitignored).
 - **Tests** need no competition data:
 
 ```bash
