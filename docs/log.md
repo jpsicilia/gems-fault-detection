@@ -6,20 +6,20 @@ leaderboard: if both move together, the local CV can be trusted to pick the fina
 ## Experiments and submissions
 
 CV = pooled DTI over the 5 folds of the practice (2026-10-07 decision). "—" = no CV (trained on all faults) or not
-measured.
+measured. Private = DTI on the private test set, recorded only for R08-R10 ("—" = not recorded).
 
-| ID | What changed | CV 5 km | CV 10 km | Public | Selected | Source |
-|----|--------------|---------|----------|--------|----------|--------|
-| R01 | Reference U-Net (challenge's reference solution), raw | — | — | 0.0311 | until R05 | log 2026-11-10, 2026-11-18 (R08); notebook 11 |
-| R02 | `distance_prior`, raw | 0.0107 | 0.0071 | 0.0050 | no | CV: notebook 11; public: log, finding notebook 07 |
-| R03 | `slope_gradient`, raw | 0.0130 | 0.0130 | 0.0146 | no | CV: notebook 11; public: log, finding notebook 07 |
-| R04 | `ones` (1 in the valid area), raw | 0.0119 | — | not submitted | no | notebook 07 |
-| R05 | LightGBM v1 + recipe | 0.1500 | 0.1314 | 0.2095 | until R06 | log 2026-11-10 |
-| R06 | LightGBM v4 + recipe | 0.1561 | 0.1414 | 0.2265 | until R07 | log 2026-11-11 |
-| R07 | LightGBM v5a + recipe | 0.1660 | 0.1519 | 0.2257 | until R09 | log 2026-11-17, 2026-11-18 |
-| R08 | Reference U-Net + recipe (diagnostic) | — | — | 0.1872 | never | log 2026-11-18 |
-| R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 | until R10 | log 2026-11-30 |
-| R10 | U-Net v7b with everything + U-Net v7b cross-fitting + LightGBM v5a, rank blend 1/3 each + recipe with budget 0.75 % | 0.1834 | 0.1737 | 0.2682 | **final** | log 2026-12-01, 2026-12-02 |
+| ID | What changed | CV 5 km | CV 10 km | Public | Private | Selected | Source |
+|----|--------------|---------|----------|--------|---------|----------|--------|
+| R01 | Reference U-Net (challenge's reference solution), raw | — | — | 0.0311 | — | until R05 | log 2026-11-10, 2026-11-18 (R08); notebook 11 |
+| R02 | `distance_prior`, raw | 0.0107 | 0.0071 | 0.0050 | — | no | CV: notebook 11; public: log, finding notebook 07 |
+| R03 | `slope_gradient`, raw | 0.0130 | 0.0130 | 0.0146 | — | no | CV: notebook 11; public: log, finding notebook 07 |
+| R04 | `ones` (1 in the valid area), raw | 0.0119 | — | not submitted | — | no | notebook 07 |
+| R05 | LightGBM v1 + recipe | 0.1500 | 0.1314 | 0.2095 | — | until R06 | log 2026-11-10 |
+| R06 | LightGBM v4 + recipe | 0.1561 | 0.1414 | 0.2265 | — | until R07 | log 2026-11-11 |
+| R07 | LightGBM v5a + recipe | 0.1660 | 0.1519 | 0.2257 | — | until R09 | log 2026-11-17, 2026-11-18 |
+| R08 | Reference U-Net + recipe (diagnostic) | — | — | 0.1872 | 0.1490 | never | log 2026-11-18, 2026-12-14 |
+| R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 | 0.2428 | until R10 | log 2026-11-30, 2026-12-14 |
+| R10 | U-Net v7b with everything + U-Net v7b cross-fitting + LightGBM v5a, rank blend 1/3 each + recipe with budget 0.75 % | 0.1834 | 0.1737 | 0.2682 | 0.2551 | **final** | log 2026-12-01, 2026-12-02, 2026-12-14 |
 
 ## Decisions
 
@@ -348,6 +348,16 @@ Format: date — decision. Options considered. Why.
   0.75 % adds the rest. Larger budgets (1.25 %, 1.5 %) and spacing 400 m lose for every blend.
 - Leaderboard +6.3 % (0.2682), between the two controls and close to the 5 km gain; the budget change, the
   riskier part, transferred.
+
+### 2026-12-14 · Final result on the private test set
+
+- Source: DrivenData GEMS submissions page, checked 2026-12-14.
+- R10 (selected, id-333056): public 0.2682, private 0.2551. Final rank #76 (leaderboard as of 2026-12-14; #256
+  on the public board).
+- R09 (id-332579): public 0.2522, private 0.2428.
+- R08: public 0.1872, private 0.1490.
+- Choosing R10 with the CV also held on the private test (+5.1 % over R09); the order R10 > R09 > R08 is the
+  same as on the public board, and R10 > R09 as on the CV (R08 has no CV).
 
 ## Forum clarifications
 

@@ -47,20 +47,23 @@ of a new fault earn partial credit, with false positives weighted 0.2 and false 
 
 ## Results
 
-Public leaderboard DTI and local CV (pooled DTI over 5 folds). CV is not available for R01 and R08
-(both use the reference U-Net, trained on all faults).
+Public leaderboard DTI, private test DTI and local CV (pooled DTI over 5 folds). CV is not available
+for R01 and R08 (both use the reference U-Net, trained on all faults). The private score was recorded
+only for R08-R10.
 
-| ID | Submission | CV 5 km | CV 10 km | Public |
-|----|------------|---------|----------|--------|
-| R01 | Reference U-Net (challenge's reference solution), raw | — | — | 0.0311 |
-| R02 | Distance to known faults, raw | 0.0107 | 0.0071 | 0.0050 |
-| R03 | Slope gradient, raw | 0.0130 | 0.0130 | 0.0146 |
-| R05 | LightGBM v1 + recipe | 0.1500 | 0.1314 | 0.2095 |
-| R06 | LightGBM v4 + recipe | 0.1561 | 0.1414 | 0.2265 |
-| R07 | LightGBM v5a + recipe | 0.1660 | 0.1519 | 0.2257 |
-| R08 | Reference U-Net + recipe (diagnostic, never selectable) | — | — | 0.1872 |
-| R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 |
-| **R10** | **U-Net v7b with everything + U-Net v7b cross-fitting + LightGBM v5a, rank blend 1/3 each + recipe with budget 0.75 % (selected, final)** | **0.1834** | **0.1737** | **0.2682** |
+**Final result:** private 0.2551, rank #76, with the selected submission R10.
+
+| ID | Submission | CV 5 km | CV 10 km | Public | Private |
+|----|------------|---------|----------|--------|---------|
+| R01 | Reference U-Net (challenge's reference solution), raw | — | — | 0.0311 | — |
+| R02 | Distance to known faults, raw | 0.0107 | 0.0071 | 0.0050 | — |
+| R03 | Slope gradient, raw | 0.0130 | 0.0130 | 0.0146 | — |
+| R05 | LightGBM v1 + recipe | 0.1500 | 0.1314 | 0.2095 | — |
+| R06 | LightGBM v4 + recipe | 0.1561 | 0.1414 | 0.2265 | — |
+| R07 | LightGBM v5a + recipe | 0.1660 | 0.1519 | 0.2257 | — |
+| R08 | Reference U-Net + recipe (diagnostic, never selectable) | — | — | 0.1872 | 0.1490 |
+| R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 | 0.2428 |
+| **R10** | **U-Net v7b with everything + U-Net v7b cross-fitting + LightGBM v5a, rank blend 1/3 each + recipe with budget 0.75 % (selected, final)** | **0.1834** | **0.1737** | **0.2682** | **0.2551** |
 
 R04 (a constant map) was prepared as a scale reference but not submitted, to avoid probing the
 leaderboard.
