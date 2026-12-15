@@ -20,6 +20,23 @@ of a new fault earn partial credit, with false positives weighted 0.2 and false 
 
 ## Approach
 
+```mermaid
+flowchart LR
+    B[19 competition bands, 100 m] --> L[LightGBM v5a]
+    D[USGS 3DEP 10 m DEM] --> T1[27 terrain features, 100 m] --> L
+    D --> T2[4 relief channels, 20 m] --> U1[U-Net v7b with everything]
+    T2 --> U2[U-Net v7b cross-fitting]
+    B --> U1
+    B --> U2
+    T1 --> U1
+    T1 --> U2
+    L --> R[Rank blend, 1/3 each]
+    U1 --> R
+    U2 --> R
+    R --> P[Recipe: suppress within 1000 m of known faults, top 0.75 %, 300 m spacing]
+    P --> S[R10]
+```
+
 1. **Spatial validation ("practice exam").** Known faults are grouped into packages (pieces whose
    pixels are ≤ 300 m apart), packages go to square blocks, and blocks are dealt into 5 folds. Each
    fold hides its packages; the model predicts the whole map and one pooled DTI is computed. 5 km
@@ -181,6 +198,19 @@ fe3c56e5d52aafb28e3a87cf1b29f60ca9082e123731a56eaa0d65f3f6916136
 
 The U-Net was trained on a GPU, so a full rerun may not give a byte-identical file. Without the trained maps,
 which are not published, steps 7 and 8 are needed.
+
+## Repository structure
+
+```
+src/gems/      reusable code: metric, spatial validation, features, models, blend, recipe
+notebooks/     experiments in numeric order, saved without outputs
+scripts/       Earth Engine exports, terrain checks, Kaggle packaging
+tests/         unit tests; no competition data needed
+docs/log.md    rules, results and decisions
+results/       submission scores (CSV)
+data/splits/   fold of each fault package; everything else under data/ stays local
+config/        data file names and main parameters (notebooks 01-03)
+```
 
 ## Citation and licences
 
