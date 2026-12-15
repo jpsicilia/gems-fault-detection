@@ -70,6 +70,10 @@ only for R08-R10.
 
 **Final result:** private 0.2551, rank #77 (leaderboard checked 2026-12-15), with the selected submission R10.
 
+![Score of each submission: the public leaderboard rises from 0.0311 (R01) to 0.2682 (R10), above the local CV from R05 on](docs/figures/results.png)
+
+R01 and R08 have no CV. The figure is made by `scripts/plot_results.py` from the scores below.
+
 | ID | Submission | CV 5 km | CV 10 km | Public | Private |
 |----|------------|---------|----------|--------|---------|
 | R01 | Reference U-Net (challenge's reference solution), raw | — | — | 0.0311 | — |
@@ -204,9 +208,9 @@ which are not published, steps 7 and 8 are needed.
 ```
 src/gems/      reusable code: metric, spatial validation, features, models, blend, recipe
 notebooks/     experiments in numeric order, saved without outputs
-scripts/       Earth Engine exports, terrain checks, Kaggle packaging
+scripts/       Earth Engine exports, terrain checks, Kaggle packaging, results figure
 tests/         unit tests; no competition data needed
-docs/log.md    rules, results and decisions
+docs/          log.md (rules, results and decisions) and figures
 results/       submission scores (CSV)
 data/splits/   fold of each fault package; everything else under data/ stays local
 config/        data file names and main parameters (notebooks 01-03)
