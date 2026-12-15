@@ -359,6 +359,11 @@ Format: date — decision. Options considered. Why.
 - Choosing R10 with the CV also held on the private test (+5.1 % over R09); the order R10 > R09 > R08 is the
   same as on the public board, and R10 > R09 as on the CV (R08 has no CV).
 
+### 2026-12-15 · Final rank is now #77
+
+- Source: DrivenData GEMS submissions page, checked by the author on 2026-12-15. The scores of R10 did not change
+  (public 0.2682, private 0.2551); the rank moved from #76 (2026-12-14) to #77.
+
 ## Forum clarifications
 
 ### 2026-10 · Scoring and submissions (staff answers; undated in the original)
