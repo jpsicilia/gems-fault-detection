@@ -28,6 +28,10 @@ Claude was used throughout the project, both as a teacher and as the author of m
 Claude Code was used for the close-out: rewriting `README.md`, writing a `CLAUDE.md` working file
 (removed in the final clean-up) and this statement, and reviewing the log.
 
+In December 2026, after the final result, it was used again to audit the repository and add the licence, citation,
+`AGENTS.md` (with a new one-line `CLAUDE.md`), versioned folds and results, reproduction notes, CI checks and
+lockfile. No model, result or past rule changed.
+
 ## How decisions were made
 
 Model and submission decisions followed rules written in `docs/log.md` before the results were
