@@ -150,6 +150,10 @@ make test             # the U-Net tests are skipped without torch
 pip install -e ".[unet]"   # optional: torch, for gems.unet and its tests
 ```
 
+- **Exact versions:** `uv.lock` records the package versions of the author's laptop environment, installed on
+  2026-10-07; `uv sync --extra dev` recreates it. It does not cover `earthengine-api` (needed by the export scripts)
+  or the Kaggle environment, where the U-Net was trained.
+
 ## Reproducing R10
 
 Run from the repository root, in this order. Times marked "measured" come from the recorded runs; "estimated"
