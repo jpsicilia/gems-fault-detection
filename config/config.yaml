@@ -1,4 +1,5 @@
-# All project-specific parameters live here. No hardcoded paths in the code.
+# Data file names and the main grid, metric and CV parameters. Only notebooks 01-03 read this file;
+# later notebooks and the scripts define their own paths and parameters.
 
 data:
   features: data/raw/gems-geodawn-numerical-features.tiff
