@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "gems-fault-detection: geological fault detection for the GEMS Prize Challenge"
+authors:
+  - family-names: "Pérez Cicilia"
+    given-names: "José Pablo"
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/jpsicilia/gems-fault-detection"
