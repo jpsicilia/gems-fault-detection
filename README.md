@@ -145,6 +145,34 @@ make test             # the U-Net tests are skipped without torch
 pip install -e ".[unet]"   # optional: torch, for gems.unet and its tests
 ```
 
+## Reproducing R10
+
+Run from the repository root, in this order. Times marked "measured" come from the recorded runs; "estimated"
+ones were written in the notebooks before running; "—" means not recorded. Except for the Earth Engine and Kaggle
+steps, everything ran on a laptop.
+
+| Step | Run | Output | Time |
+|------|-----|--------|------|
+| 1 | Download the competition data into `data/raw/` | 19-band raster, known faults, example submission | — |
+| 2 | `scripts/export_terrain_v5a.py --mode full`, then `scripts/export_terrain_v7b.py --mode full` (Earth Engine; see the usage notes in each script) | terrain at 100 m and 20 m in `data/external/` | — |
+| 3 | Notebook 05 | fold plans in `data/interim/` | — |
+| 4 | Notebooks 08, 13, 15 and 19 | LightGBM v1, v2, v4 and v5a: feature stacks and CV maps | 15: 38 min, 19: 17 min (measured) |
+| 5 | Notebooks 11, 17 and 22 | R05, R06, R07 and the full LightGBM v5a map | 17 and 22: 1 min each (measured) |
+| 6 | `scripts/package_v7b_kaggle.py`, then upload both folders to Kaggle as private datasets | U-Net inputs and code | — |
+| 7 | Notebook 25 on Kaggle (GPU T4), once per practice (5 km and 10 km); download to `data/interim/v7b/cv/` | U-Net CV maps | 2 h 45 min and 1 h 43 min (measured) |
+| 8 | Notebook 26 on Kaggle (GPU T4) with `VARIANT = "with everything"` (the committed value is `"cross-fitting"`); download to `data/interim/v7b/final/` | both final U-Net maps | — |
+| 9 | Notebook 27 | R09, used as a check by notebook 28 | — |
+| 10 | Notebook 28 | **R10** in `data/submissions/` | 15-30 min (estimated) |
+
+SHA-256 of the author's local R10 file, `R10_blend_lgbm033_all033_cf033_s1000_r300_top0p75.tif`:
+
+```
+fe3c56e5d52aafb28e3a87cf1b29f60ca9082e123731a56eaa0d65f3f6916136
+```
+
+The U-Net was trained on a GPU, so a full rerun may not give a byte-identical file. Without the trained maps,
+which are not published, steps 7 and 8 are needed.
+
 ## Citation and licences
 
 - To cite this repository, use [`CITATION.cff`](CITATION.cff).
