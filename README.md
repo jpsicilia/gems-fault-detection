@@ -145,6 +145,13 @@ make test             # the U-Net tests are skipped without torch
 pip install -e ".[unet]"   # optional: torch, for gems.unet and its tests
 ```
 
+## Citation and licences
+
+- To cite this repository, use [`CITATION.cff`](CITATION.cff).
+- The code is released under the [MIT licence](LICENSE). It does not cover the competition data, which are
+  not included and follow the challenge's own rules.
+- The USGS 3DEP elevation data are in the public domain and are not included either.
+
 ## Use of generative AI
 
 See [AI_USE.md](AI_USE.md).
