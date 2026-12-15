@@ -51,7 +51,7 @@ Public leaderboard DTI, private test DTI and local CV (pooled DTI over 5 folds).
 for R01 and R08 (both use the reference U-Net, trained on all faults). The private score was recorded
 only for R08-R10.
 
-**Final result:** private 0.2551, rank #76, with the selected submission R10.
+**Final result:** private 0.2551, rank #77 (leaderboard checked 2026-12-15), with the selected submission R10.
 
 | ID | Submission | CV 5 km | CV 10 km | Public | Private |
 |----|------------|---------|----------|--------|---------|
