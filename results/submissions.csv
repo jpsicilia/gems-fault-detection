@@ -1,0 +1,11 @@
+id,submission,cv_5km,cv_10km,public,private,final
+R01,"Reference U-Net (challenge's reference solution), raw",,,0.0311,,no
+R02,"distance_prior, raw",0.0107,0.0071,0.0050,,no
+R03,"slope_gradient, raw",0.0130,0.0130,0.0146,,no
+R04,"ones (1 in the valid area), raw",0.0119,,,,no
+R05,LightGBM v1 + recipe,0.1500,0.1314,0.2095,,no
+R06,LightGBM v4 + recipe,0.1561,0.1414,0.2265,,no
+R07,LightGBM v5a + recipe,0.1660,0.1519,0.2257,,no
+R08,Reference U-Net + recipe (diagnostic),,,0.1872,0.1490,no
+R09,"U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe",0.1728,0.1675,0.2522,0.2428,no
+R10,"U-Net v7b with everything + U-Net v7b cross-fitting + LightGBM v5a, rank blend 1/3 each + recipe with budget 0.75 %",0.1834,0.1737,0.2682,0.2551,yes

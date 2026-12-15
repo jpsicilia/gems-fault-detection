@@ -2,6 +2,7 @@
 data/*
 !data/raw/
 !data/submissions/
+!data/splits/
 data/raw/*
 data/submissions/*
 !data/raw/.gitkeep

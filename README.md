@@ -65,6 +65,8 @@ only for R08-R10.
 | R09 | U-Net v7b with everything + LightGBM v5a, rank blend w = 0.5 + recipe | 0.1728 | 0.1675 | 0.2522 | 0.2428 |
 | **R10** | **U-Net v7b with everything + U-Net v7b cross-fitting + LightGBM v5a, rank blend 1/3 each + recipe with budget 0.75 % (selected, final)** | **0.1834** | **0.1737** | **0.2682** | **0.2551** |
 
+The same table, plus R04, is in [`results/submissions.csv`](results/submissions.csv) (empty = not available).
+
 R04 (a constant map) was prepared as a scale reference but not submitted, to avoid probing the
 leaderboard.
 
@@ -122,7 +124,10 @@ leaderboard.
 
 - **Competition data are not included.** After registering, download them from the challenge's
   data page into `data/raw/` (file names in `config/config.yaml`). Everything under `data/` is
-  gitignored.
+  gitignored except the folds.
+- **Folds:** [`data/splits/package_folds.csv`](data/splits/package_folds.csv) gives the fold of each fault package
+  in the 1, 5 and 10 km practices (seed 42). It holds only package numbers and folds, no locations; the numbering is
+  the one notebook 05 rebuilds from the competition data.
 - **External data:** only the USGS 3DEP 10 m DEM (public domain), exported from Google Earth Engine
   by `scripts/export_terrain_v5a.py` and `scripts/export_terrain_v7b.py` (needs an Earth Engine
   account) and checked against a local computation by the `scripts/check_*` scripts. No NBMG data
